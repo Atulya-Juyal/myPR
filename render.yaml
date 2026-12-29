@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: pr-lens-backend
+    name: mypr-backend
     runtime: docker
     rootDir: backend
     dockerfilePath: ./Dockerfile
@@ -44,7 +44,7 @@ services:
       - key: LANGSMITH_TRACING
         value: "false"
       - key: LANGSMITH_PROJECT
-        value: pr-lens
+        value: mypr
       - key: LANGSMITH_ENDPOINT
         value: https://api.smith.langchain.com
       - key: EXPOSE_TRACE_URL
@@ -58,4 +58,21 @@ services:
       - key: GITHUB_TOKEN
         sync: false
       - key: LANGSMITH_API_KEY
+        sync: false
+
+  - type: web
+    name: mypr-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && STATIC_EXPORT=true npm run build
+    staticPublishPath: ./out
+    autoDeploy: true
+    routes:
+      - type: rewrite
+        source: /review
+        destination: /review.html
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_PUBLIC_API_BASE_URL
         sync: false
