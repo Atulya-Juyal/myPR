@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from functools import lru_cache
-from typing import Literal
+import json
+from typing import Annotated, Literal
 
 from pydantic import Field, SecretStr, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 AppEnv = Literal["development", "staging", "production", "test"]
 LogFormat = Literal["console", "json"]
@@ -29,7 +30,7 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     log_level: LogLevel = "INFO"
     log_format: LogFormat = "console"
-    allowed_origins: list[str] = Field(
+    allowed_origins: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"]
     )
     allowed_origin_regex: str | None = None
@@ -78,7 +79,10 @@ class Settings(BaseSettings):
             if not stripped:
                 return []
             if stripped.startswith("["):
-                return stripped
+                parsed: object = json.loads(stripped)
+                if isinstance(parsed, list):
+                    return [str(origin).strip() for origin in parsed if str(origin).strip()]
+                raise ValueError("ALLOWED_ORIGINS JSON must be a list of origin strings.")
             return [origin.strip() for origin in stripped.split(",") if origin.strip()]
         return value
 
