@@ -49,6 +49,10 @@ services:
         value: https://api.smith.langchain.com
       - key: EXPOSE_TRACE_URL
         value: "false"
+      - key: KEEP_ALIVE_ENABLED
+        value: "true"
+      - key: KEEP_ALIVE_INTERVAL_SECONDS
+        value: "600"
       - key: ALLOWED_ORIGINS
         sync: false
       - key: ALLOWED_ORIGIN_REGEX

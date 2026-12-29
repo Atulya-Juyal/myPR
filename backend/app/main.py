@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
+import os
 import time
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
+import httpx
 import structlog
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
@@ -29,6 +32,26 @@ _REQUEST_ID_HEADER = "X-Request-ID"
 logger = get_logger(__name__)
 
 
+def _resolve_keep_alive_url(settings: Settings) -> str | None:
+    if settings.keep_alive_url and settings.keep_alive_url.strip():
+        return settings.keep_alive_url.strip()
+    render_url = os.environ.get("RENDER_EXTERNAL_URL", "").strip()
+    if render_url:
+        return f"{render_url.rstrip('/')}/api/health"
+    return None
+
+
+async def _keep_alive_loop(url: str, interval_seconds: float) -> None:
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        while True:
+            await asyncio.sleep(interval_seconds)
+            try:
+                response = await client.get(url)
+                logger.info("keep_alive.ping", url=url, status_code=response.status_code)
+            except Exception as exc:
+                logger.warning("keep_alive.ping_failed", url=url, error=str(exc))
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings: Settings = app.state.settings
@@ -46,8 +69,30 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         github_token_configured=settings.is_github_token_configured,
         langsmith_configured=settings.is_langsmith_configured,
     )
-    yield
-    logger.info("app.stopped")
+
+    keep_alive_task: asyncio.Task[None] | None = None
+    if settings.keep_alive_enabled:
+        target_url = _resolve_keep_alive_url(settings)
+        if target_url:
+            logger.info(
+                "keep_alive.started",
+                url=target_url,
+                interval_seconds=settings.keep_alive_interval_seconds,
+            )
+            keep_alive_task = asyncio.create_task(
+                _keep_alive_loop(target_url, settings.keep_alive_interval_seconds)
+            )
+        else:
+            logger.warning("keep_alive.skipped_no_url")
+
+    try:
+        yield
+    finally:
+        if keep_alive_task is not None:
+            keep_alive_task.cancel()
+            with suppress(asyncio.CancelledError):
+                await keep_alive_task
+        logger.info("app.stopped")
 
 
 def _default_github_client_factory(settings: Settings) -> GitHubClient:

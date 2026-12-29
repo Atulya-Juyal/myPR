@@ -64,6 +64,11 @@ class Settings(BaseSettings):
     review_timeout_seconds: int = Field(default=120, ge=10, le=600)
     prompt_version: str = "v1"
 
+    # Optional self-ping keep-alive (disabled by default for local dev & tests)
+    keep_alive_enabled: bool = False
+    keep_alive_url: str | None = None
+    keep_alive_interval_seconds: float = Field(default=600.0, ge=30.0, le=3600.0)
+
     @field_validator("log_level", mode="before")
     @classmethod
     def _normalize_log_level(cls, value: object) -> object:
