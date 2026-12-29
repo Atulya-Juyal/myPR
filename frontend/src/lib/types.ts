@@ -292,3 +292,59 @@ export type SSEEvent =
   | RunCompletedEvent
   | RunErrorEvent
   | PingEvent;
+
+// Milestone G1: GitHub App Authentication & Repo/PR Discovery
+export interface AuthUser {
+  id: number;
+  github_user_id: number;
+  login: string;
+  name: string | null;
+  avatar_url: string | null;
+}
+
+export interface AuthStatusResponse {
+  enabled: boolean;
+  authenticated: boolean;
+  user: AuthUser | null;
+  csrf_token: string | null;
+  app_install_url: string | null;
+}
+
+export interface GitHubRepoItem {
+  id: number;
+  full_name: string;
+  owner: string;
+  name: string;
+  private: boolean;
+  description: string | null;
+  default_branch: string;
+  html_url: string;
+  updated_at: string | null;
+  open_issues_count: number;
+}
+
+export interface GitHubRepoListResponse {
+  repos: GitHubRepoItem[];
+  installations_connected: number;
+  app_install_url: string | null;
+}
+
+export interface GitHubPullItem {
+  number: number;
+  title: string;
+  state: string;
+  draft: boolean;
+  author: string;
+  author_avatar_url: string | null;
+  repo: string;
+  base_ref: string;
+  head_ref: string;
+  head_sha: string;
+  html_url: string;
+  updated_at: string | null;
+}
+
+export interface GitHubPullListResponse {
+  repo: string;
+  pulls: GitHubPullItem[];
+}

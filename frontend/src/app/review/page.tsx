@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { AuthMenu } from "@/components/AuthMenu";
 import { BackendStatusBadge } from "@/components/BackendStatusBadge";
 import { BrandLogo } from "@/components/BrandLogo";
 import { DiffViewer } from "@/components/DiffViewer";
@@ -238,6 +239,7 @@ function ReviewWorkspaceContent() {
           <div className="flex items-center border-l border-border-subtle px-0 sm:px-1">
             <BackendStatusBadge />
           </div>
+          <AuthMenu />
         </div>
       </header>
 

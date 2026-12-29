@@ -79,6 +79,7 @@ export async function streamReview(
         "Content-Type": "application/json",
         Accept: "text/event-stream",
       },
+      credentials: "include",
       body: JSON.stringify(requestBody),
       cache: "no-store",
       signal,
@@ -89,7 +90,7 @@ export async function streamReview(
     }
     callbacks.onPreStreamError({
       code: "INTERNAL_ERROR",
-      message: "Could not reach the PR-Lens backend. Make sure it is running and try again.",
+      message: "Could not reach the myPR backend. Make sure it is running and try again.",
       retryable: true,
     });
     return;

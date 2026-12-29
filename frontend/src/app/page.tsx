@@ -1,4 +1,5 @@
 import { AsciiDiffSheets } from "@/components/AsciiDiffSheets";
+import { AuthMenu } from "@/components/AuthMenu";
 import { BackendStatusBadge } from "@/components/BackendStatusBadge";
 import { BrandLogo } from "@/components/BrandLogo";
 import { PrInputBar } from "@/components/PrInputBar";
@@ -34,6 +35,7 @@ export default function HomePage() {
               <div className="flex items-center border-l border-border-subtle">
                 <ThemeToggle />
               </div>
+              <AuthMenu />
             </div>
           </header>
 

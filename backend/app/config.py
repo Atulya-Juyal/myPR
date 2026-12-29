@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from functools import lru_cache
 import json
+from functools import lru_cache
 from typing import Annotated, Literal
 
 from pydantic import Field, SecretStr, field_validator
@@ -69,6 +69,25 @@ class Settings(BaseSettings):
     keep_alive_url: str | None = None
     keep_alive_interval_seconds: float = Field(default=600.0, ge=30.0, le=3600.0)
 
+    # Database & sessions (optional; required for GitHub App login / private repos / G3 bot)
+    database_url: str | None = None
+    session_secret_key: SecretStr | None = None
+    session_cookie_name: str = "mypr_session"
+    session_cookie_samesite: Literal["lax", "none", "strict"] = "lax"
+    session_cookie_secure: bool = False
+    session_cookie_domain: str | None = None
+    session_ttl_seconds: int = Field(default=60 * 60 * 24 * 14, ge=300, le=60 * 60 * 24 * 90)
+    frontend_base_url: str = "http://localhost:3000"
+
+    # GitHub App (optional; enables Sign in with GitHub & private PR access)
+    github_app_id: str | None = None
+    github_app_slug: str | None = None
+    github_app_client_id: str | None = None
+    github_app_client_secret: SecretStr | None = None
+    github_app_private_key: SecretStr | None = None
+    github_oauth_redirect_uri: str | None = None
+    github_web_base_url: str = "https://github.com"
+
     @field_validator("log_level", mode="before")
     @classmethod
     def _normalize_log_level(cls, value: object) -> object:
@@ -91,11 +110,41 @@ class Settings(BaseSettings):
             return [origin.strip() for origin in stripped.split(",") if origin.strip()]
         return value
 
-    @field_validator("gemini_api_key", "github_token", "langsmith_api_key", mode="before")
+    @field_validator(
+        "gemini_api_key",
+        "github_token",
+        "langsmith_api_key",
+        "session_secret_key",
+        "github_app_client_secret",
+        "github_app_private_key",
+        mode="before",
+    )
     @classmethod
     def _empty_secret_to_none(cls, value: object) -> object:
         if isinstance(value, str) and not value.strip():
             return None
+        return value
+
+    @field_validator(
+        "database_url",
+        "session_cookie_domain",
+        "github_app_id",
+        "github_app_slug",
+        "github_app_client_id",
+        "github_oauth_redirect_uri",
+        mode="before",
+    )
+    @classmethod
+    def _empty_str_to_none(cls, value: object) -> object:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @field_validator("github_app_private_key", mode="before")
+    @classmethod
+    def _unescape_pem_newlines(cls, value: object) -> object:
+        if isinstance(value, str) and "\\n" in value and "\n" not in value:
+            return value.replace("\\n", "\n")
         return value
 
     @property
@@ -114,10 +163,47 @@ class Settings(BaseSettings):
             and bool(self.langsmith_api_key.get_secret_value())
         )
 
+    @property
+    def is_database_configured(self) -> bool:
+        return bool(self.database_url)
+
+    @property
+    def is_github_auth_configured(self) -> bool:
+        return bool(
+            self.database_url
+            and self.session_secret_key is not None
+            and self.session_secret_key.get_secret_value()
+            and self.github_app_client_id
+            and self.github_app_client_secret is not None
+            and self.github_app_client_secret.get_secret_value()
+        )
+
+    @property
+    def is_github_app_configured(self) -> bool:
+        return bool(
+            self.github_app_id
+            and self.github_app_private_key is not None
+            and self.github_app_private_key.get_secret_value()
+        )
+
+    @property
+    def github_app_install_url(self) -> str | None:
+        if not self.github_app_slug:
+            return None
+        base = self.github_web_base_url.rstrip("/")
+        return f"{base}/apps/{self.github_app_slug}/installations/new"
+
     def secret_values(self) -> tuple[str, ...]:
         """Return non-empty secret strings for log redaction."""
         values: list[str] = []
-        for secret in (self.gemini_api_key, self.github_token, self.langsmith_api_key):
+        for secret in (
+            self.gemini_api_key,
+            self.github_token,
+            self.langsmith_api_key,
+            self.session_secret_key,
+            self.github_app_client_secret,
+            self.github_app_private_key,
+        ):
             if secret is not None:
                 raw = secret.get_secret_value()
                 if raw:

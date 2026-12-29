@@ -13,6 +13,7 @@ import structlog
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 
+from app.api.deps_auth import resolve_optional_session
 from app.config import Settings
 from app.graph.state import ReviewGraphDeps
 from app.graph.workflow import build_review_graph
@@ -162,6 +163,12 @@ async def stream_review(body: ReviewRequest, request: Request) -> StreamingRespo
     pr_ref = f"sample:{body.sample_id}" if is_sample else (parsed_url.pr_ref if parsed_url else "")
     sample_cache_entry: CachedReviewEntry | None = None
 
+    # Scope cache and GitHub API auth to the signed-in user when present (never leaks private PRs).
+    session = None if is_sample else await resolve_optional_session(request)
+    cache_scope = f"user:{session.user.id}" if session is not None else "public"
+    user_access_token = session.access_token if session is not None else None
+    has_custom_gh_factory = bool(getattr(app_state, "has_custom_github_client_factory", False))
+
     if body.sample_id is not None:
         loaded_sample = load_sample(body.sample_id)  # Raises HTTP 404 if unknown sample_id.
         pr_ref = loaded_sample.metadata.pr_ref
@@ -170,6 +177,7 @@ async def stream_review(body: ReviewRequest, request: Request) -> StreamingRespo
                 pr_ref=loaded_sample.metadata.pr_ref,
                 head_sha=loaded_sample.metadata.head_sha,
                 prompt_version=settings.prompt_version,
+                scope="public",
             )
             sample_cache_entry = cache.get(key)
 
@@ -214,7 +222,13 @@ async def stream_review(body: ReviewRequest, request: Request) -> StreamingRespo
 
         async def produce() -> None:
             try:
-                github_client = github_client_factory(settings)
+                if user_access_token and not has_custom_gh_factory:
+                    github_client = GitHubClient(
+                        token=user_access_token,
+                        base_url=settings.github_api_base_url,
+                    )
+                else:
+                    github_client = github_client_factory(settings)
                 prefetched_metadata: PRMetadata | None = None
 
                 # For live GitHub PRs, probe metadata first so we can hit cache by head_sha
@@ -225,6 +239,7 @@ async def stream_review(body: ReviewRequest, request: Request) -> StreamingRespo
                         pr_ref=prefetched_metadata.pr_ref,
                         head_sha=prefetched_metadata.head_sha,
                         prompt_version=settings.prompt_version,
+                        scope=cache_scope,
                     )
                     cached_live = cache.get(cache_key)
                     if cached_live is not None:
@@ -412,10 +427,12 @@ async def stream_review(body: ReviewRequest, request: Request) -> StreamingRespo
                     files_reviewed = int(final_state.get("files_reviewed_count", 0))
 
                     if result is not None:
+                        result_scope = "public" if is_sample else cache_scope
                         cache_key = make_review_cache_key(
                             pr_ref=result.metadata.pr_ref,
                             head_sha=result.metadata.head_sha,
                             prompt_version=settings.prompt_version,
+                            scope=result_scope,
                         )
                         cache.set(
                             cache_key,

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Barlow_Condensed, JetBrains_Mono, Public_Sans } from "next/font/google";
 import Script from "next/script";
 import type { ReactNode } from "react";
+import { AuthProvider } from "@/components/AuthProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
 
@@ -45,7 +46,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Script id="mypr-theme-init" strategy="beforeInteractive">
           {THEME_INIT_SCRIPT}
         </Script>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

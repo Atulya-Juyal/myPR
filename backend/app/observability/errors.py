@@ -26,6 +26,11 @@ class ErrorCode(StrEnum):
     REVIEW_TIMEOUT = "REVIEW_TIMEOUT"
     LLM_OUTPUT_INVALID = "LLM_OUTPUT_INVALID"
     CLIENT_DISCONNECTED = "CLIENT_DISCONNECTED"
+    AUTH_REQUIRED = "AUTH_REQUIRED"
+    AUTH_INVALID_STATE = "AUTH_INVALID_STATE"
+    AUTH_NOT_CONFIGURED = "AUTH_NOT_CONFIGURED"
+    CSRF_INVALID = "CSRF_INVALID"
+    GITHUB_AUTH_FAILED = "GITHUB_AUTH_FAILED"
     INTERNAL_ERROR = "INTERNAL_ERROR"
 
 
@@ -113,6 +118,35 @@ ERROR_POLICIES: dict[ErrorCode, ErrorPolicy] = {
         http_status=499,
         retryable=False,
         default_message="Review cancelled because the client disconnected.",
+    ),
+    ErrorCode.AUTH_REQUIRED: ErrorPolicy(
+        http_status=401,
+        retryable=False,
+        default_message="Sign in with GitHub to access this resource.",
+    ),
+    ErrorCode.AUTH_INVALID_STATE: ErrorPolicy(
+        http_status=400,
+        retryable=False,
+        default_message=(
+            "GitHub sign-in state is missing, expired, or already used. Please try again."
+        ),
+    ),
+    ErrorCode.AUTH_NOT_CONFIGURED: ErrorPolicy(
+        http_status=503,
+        retryable=False,
+        default_message="GitHub App authentication is not configured on this server.",
+    ),
+    ErrorCode.CSRF_INVALID: ErrorPolicy(
+        http_status=403,
+        retryable=False,
+        default_message="Invalid or missing CSRF verification token.",
+    ),
+    ErrorCode.GITHUB_AUTH_FAILED: ErrorPolicy(
+        http_status=401,
+        retryable=True,
+        default_message=(
+            "GitHub authentication failed or your session expired. Please sign in again."
+        ),
     ),
     ErrorCode.INTERNAL_ERROR: ErrorPolicy(
         http_status=500,

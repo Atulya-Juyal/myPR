@@ -22,9 +22,15 @@ class CachedReviewEntry:
     truncation_reason: str | None
 
 
-def make_review_cache_key(*, pr_ref: str, head_sha: str, prompt_version: str) -> str:
-    """Build deterministic cache key scoped to PR commit SHA and prompt version."""
-    return f"{pr_ref}:{head_sha}:{prompt_version}"
+def make_review_cache_key(
+    *,
+    pr_ref: str,
+    head_sha: str,
+    prompt_version: str,
+    scope: str = "public",
+) -> str:
+    """Build deterministic cache key scoped by tenant/user, PR commit SHA, and prompt version."""
+    return f"{scope}:{pr_ref}:{head_sha}:{prompt_version}"
 
 
 class ReviewCache:

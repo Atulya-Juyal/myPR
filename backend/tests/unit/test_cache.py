@@ -40,7 +40,11 @@ def test_cache_key_hit_lru_eviction_and_disabled_mode() -> None:
     key1 = make_review_cache_key(pr_ref="a/b#1", head_sha="aaa", prompt_version="v1")
     key2 = make_review_cache_key(pr_ref="a/b#2", head_sha="bbb", prompt_version="v1")
     key3 = make_review_cache_key(pr_ref="a/b#3", head_sha="ccc", prompt_version="v1")
-    assert key1 == "a/b#1:aaa:v1"
+    assert key1 == "public:a/b#1:aaa:v1"
+    assert (
+        make_review_cache_key(pr_ref="a/b#1", head_sha="aaa", prompt_version="v1", scope="user:42")
+        == "user:42:a/b#1:aaa:v1"
+    )
 
     cache = ReviewCache(enabled=True, max_items=2, ttl_seconds=60)
     cache.set(key1, _entry("a/b#1"))

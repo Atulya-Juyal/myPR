@@ -204,6 +204,20 @@ test("validates invalid URL, streams sample PR findings, filters, and exports", 
     });
   });
 
+  await page.route("**/api/auth/status", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        enabled: false,
+        authenticated: false,
+        user: null,
+        csrf_token: null,
+        app_install_url: null,
+      }),
+    });
+  });
+
   await page.route("**/api/samples", async (route) => {
     await route.fulfill({
       status: 200,
