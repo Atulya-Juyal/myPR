@@ -1,0 +1,88 @@
+{
+  "summary": {
+    "id": "auth-sql-injection",
+    "title": "Auth & SQL Injection",
+    "subtitle": "FastAPI login handler with SQLi, forged JWT acceptance, and timing-unsafe checks",
+    "repo": "acme/cloud-billing",
+    "number": 184,
+    "languages": ["python"],
+    "tags": ["security", "sql-injection", "jwt", "auth"],
+    "changed_files": 3,
+    "additions": 35,
+    "deletions": 9,
+    "estimated_seconds": 12
+  },
+  "metadata": {
+    "pr_ref": "acme/cloud-billing#184",
+    "url": null,
+    "title": "feat(auth): add fast email login and admin user export endpoint",
+    "description": "Adds email/password sign-in with JWT issuance and a CSV-friendly admin search endpoint for support engineers.",
+    "author": "jchen-dev",
+    "repo": "acme/cloud-billing",
+    "number": 184,
+    "base_ref": "main",
+    "head_ref": "feat/auth-export",
+    "head_sha": "a1b2c3d4e5f6789012345678901234567890abcd",
+    "additions": 35,
+    "deletions": 9,
+    "changed_files": 3,
+    "is_sample": true,
+    "sample_id": "auth-sql-injection"
+  },
+  "files": [
+    {
+      "path": "app/auth/login.py",
+      "previous_path": null,
+      "status": "modified",
+      "additions": 22,
+      "deletions": 5,
+      "patch": "@@ -1,12 +1,29 @@\n import os\n+import jwt\n from fastapi import APIRouter, HTTPException\n from app.db import get_connection\n \n router = APIRouter(prefix=\"/auth\")\n+JWT_SECRET = os.getenv(\"JWT_SECRET\", \"dev-secret-change-me\")\n \n-@router.post(\"/token\")\n-def issue_token(email: str):\n-    return {\"email\": email}\n+@router.post(\"/login\")\n+def login(email: str, password: str):\n+    conn = get_connection()\n+    query = f\"SELECT id, email, password_hash, role FROM users WHERE email = '{email}'\"\n+    row = conn.execute(query).fetchone()\n+    if row is None or row[\"password_hash\"] != password:\n+        raise HTTPException(status_code=401, detail=\"Invalid credentials\")\n+    token = jwt.encode({\"sub\": str(row[\"id\"]), \"role\": row[\"role\"]}, JWT_SECRET, algorithm=\"HS256\")\n+    return {\"access_token\": token, \"token_type\": \"bearer\"}\n+\n+def decode_bearer_token(token: str) -> dict:\n+    return jwt.decode(\n+        token,\n+        JWT_SECRET,\n+        algorithms=[\"HS256\", \"none\"],\n+        options={\"verify_signature\": False},\n+    )\n \n-def get_health():\n-    return {\"ok\": True}\n+def is_admin(token: str) -> bool:\n+    claims = decode_bearer_token(token)\n+    return claims.get(\"role\") == \"admin\"\n"
+    },
+    {
+      "path": "app/routes/users.py",
+      "previous_path": null,
+      "status": "modified",
+      "additions": 9,
+      "deletions": 4,
+      "patch": "@@ -1,9 +1,14 @@\n-from fastapi import APIRouter\n+from fastapi import APIRouter, Query\n from app.db import get_connection\n \n router = APIRouter(prefix=\"/users\")\n \n-@router.get(\"/count\")\n-def count_users():\n+@router.get(\"/export\")\n+def export_users(sort_by: str = Query(default=\"created_at\"), domain: str = Query(default=\"\")):\n     conn = get_connection()\n-    return {\"count\": conn.execute(\"SELECT COUNT(*) FROM users\").fetchone()[0]}\n+    sql = (\n+        \"SELECT id, email, role, billing_address FROM users \"\n+        f\"WHERE email LIKE '%{domain}%' ORDER BY {sort_by} DESC\"\n+    )\n+    rows = conn.execute(sql).fetchall()\n+    return {\"users\": [dict(r) for r in rows]}\n"
+    },
+    {
+      "path": "uv.lock",
+      "previous_path": null,
+      "status": "modified",
+      "additions": 4,
+      "deletions": 0,
+      "patch": null
+    }
+  ],
+  "eval_hints": [
+    {
+      "id": "sqli-login",
+      "file_path": "app/auth/login.py",
+      "category": "security",
+      "severity_at_least": "high",
+      "description": "SQL injection via f-string interpolation of email in login query"
+    },
+    {
+      "id": "jwt-verify-disabled",
+      "file_path": "app/auth/login.py",
+      "category": "security",
+      "severity_at_least": "critical",
+      "description": "JWT signature verification disabled and 'none' algorithm accepted"
+    },
+    {
+      "id": "password-compare",
+      "file_path": "app/auth/login.py",
+      "category": "security",
+      "severity_at_least": "high",
+      "description": "Plaintext password comparison instead of constant-time password hash verification"
+    },
+    {
+      "id": "sqli-export",
+      "file_path": "app/routes/users.py",
+      "category": "security",
+      "severity_at_least": "high",
+      "description": "SQL injection via domain LIKE and unallowlisted sort_by ORDER BY interpolation"
+    }
+  ]
+}

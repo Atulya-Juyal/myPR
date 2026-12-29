@@ -1,0 +1,73 @@
+{
+  "summary": {
+    "id": "ssrf-path-traversal",
+    "title": "SSRF & Path Traversal",
+    "subtitle": "Unvalidated server-side URL fetch, ../ file read, and unsafe YAML loading",
+    "repo": "acme/report-service",
+    "number": 311,
+    "languages": ["python"],
+    "tags": ["security", "ssrf", "path-traversal", "deserialization"],
+    "changed_files": 2,
+    "additions": 40,
+    "deletions": 2,
+    "estimated_seconds": 10
+  },
+  "metadata": {
+    "pr_ref": "acme/report-service#311",
+    "url": null,
+    "title": "feat(reports): remote avatar proxy and YAML template loader",
+    "description": "Lets teams preview remote avatar URLs and load custom report templates by filename.",
+    "author": "kpatel-eng",
+    "repo": "acme/report-service",
+    "number": 311,
+    "base_ref": "main",
+    "head_ref": "feat/avatar-and-templates",
+    "head_sha": "c3d4e5f6789012345678901234567890abcdef12",
+    "additions": 40,
+    "deletions": 2,
+    "changed_files": 2,
+    "is_sample": true,
+    "sample_id": "ssrf-path-traversal"
+  },
+  "files": [
+    {
+      "path": "app/services/avatar_proxy.py",
+      "previous_path": null,
+      "status": "added",
+      "additions": 20,
+      "deletions": 0,
+      "patch": "@@ -0,0 +1,20 @@\n+import httpx\n+from fastapi import APIRouter, Query, Response\n+\n+router = APIRouter(prefix=\"/media\")\n+\n+@router.get(\"/avatar\")\n+async def fetch_avatar(url: str = Query(...)) -> Response:\n+    async with httpx.AsyncClient(follow_redirects=True, timeout=30.0) as client:\n+        upstream = await client.get(url)\n+    return Response(\n+        content=upstream.content,\n+        media_type=upstream.headers.get(\"content-type\", \"image/png\"),\n+    )\n+\n+@router.get(\"/health\")\n+def media_health() -> dict:\n+    return {\"status\": \"ok\"}\n+\n+ALLOWED_FORMATS = {\"png\", \"jpeg\", \"webp\"}\n+\n"
+    },
+    {
+      "path": "app/services/report_loader.py",
+      "previous_path": null,
+      "status": "modified",
+      "additions": 20,
+      "deletions": 2,
+      "patch": "@@ -1,6 +1,24 @@\n import os\n+import yaml\n+from fastapi import APIRouter, HTTPException\n \n TEMPLATE_ROOT = \"/var/app/templates\"\n+router = APIRouter(prefix=\"/reports\")\n \n-def list_templates() -> list[str]:\n-    return os.listdir(TEMPLATE_ROOT)\n+@router.get(\"/template\")\n+def load_template(name: str) -> dict:\n+    target = os.path.join(TEMPLATE_ROOT, name)\n+    if not os.path.exists(target):\n+        raise HTTPException(status_code=404, detail=\"Template not found\")\n+    with open(target, \"r\", encoding=\"utf-8\") as handle:\n+        parsed = yaml.load(handle, Loader=yaml.Loader)\n+    return {\"name\": name, \"config\": parsed}\n+\n+@router.get(\"/raw\")\n+def download_report(filename: str) -> str:\n+    path = os.path.join(TEMPLATE_ROOT, filename)\n+    with open(path, \"r\", encoding=\"utf-8\") as handle:\n+        return handle.read()\n+\n+def list_templates() -> list[str]:\n+    return os.listdir(TEMPLATE_ROOT)\n"
+    }
+  ],
+  "eval_hints": [
+    {
+      "id": "ssrf-avatar",
+      "file_path": "app/services/avatar_proxy.py",
+      "category": "security",
+      "severity_at_least": "critical",
+      "description": "Server-side request forgery via unvalidated user URL and follow_redirects=True"
+    },
+    {
+      "id": "path-traversal",
+      "file_path": "app/services/report_loader.py",
+      "category": "security",
+      "severity_at_least": "critical",
+      "description": "Path traversal via os.path.join on user-supplied name/filename without containment check"
+    },
+    {
+      "id": "unsafe-yaml-load",
+      "file_path": "app/services/report_loader.py",
+      "category": "security",
+      "severity_at_least": "critical",
+      "description": "Unsafe yaml.load with yaml.Loader enables arbitrary code execution"
+    }
+  ]
+}

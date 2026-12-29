@@ -1,0 +1,88 @@
+{
+  "summary": {
+    "id": "async-race-resource-leak",
+    "title": "Async Race & Resource Leak",
+    "subtitle": "asyncio wallet debit race, event-loop blocking, and unclosed httpx clients",
+    "repo": "acme/ledger-worker",
+    "number": 92,
+    "languages": ["python"],
+    "tags": ["bug", "concurrency", "asyncio", "resource-leak"],
+    "changed_files": 3,
+    "additions": 42,
+    "deletions": 7,
+    "estimated_seconds": 12
+  },
+  "metadata": {
+    "pr_ref": "acme/ledger-worker#92",
+    "url": null,
+    "title": "perf(wallet): debit balances asynchronously and notify partner webhooks",
+    "description": "Moves debit notifications off the synchronous path using asyncio tasks and httpx.",
+    "author": "mrao-systems",
+    "repo": "acme/ledger-worker",
+    "number": 92,
+    "base_ref": "main",
+    "head_ref": "perf/async-wallet-webhooks",
+    "head_sha": "b2c3d4e5f6789012345678901234567890abcde1",
+    "additions": 42,
+    "deletions": 7,
+    "changed_files": 3,
+    "is_sample": true,
+    "sample_id": "async-race-resource-leak"
+  },
+  "files": [
+    {
+      "path": "app/services/wallet.py",
+      "previous_path": null,
+      "status": "modified",
+      "additions": 20,
+      "deletions": 7,
+      "patch": "@@ -1,12 +1,25 @@\n import asyncio\n+import time\n from app.services.webhook_client import send_debit_webhook\n \n-def debit(balances: dict[str, int], account_id: str, amount: int) -> int:\n-    current = balances.get(account_id, 0)\n-    if current < amount:\n+async def debit(balances: dict[str, int], account_id: str, amount: int) -> int:\n+    if amount <= 0:\n+        raise ValueError(\"amount must be positive\")\n+    current = balances.get(account_id, 0)\n+    if current < amount:\n         raise ValueError(\"insufficient funds\")\n-    balances[account_id] = current - amount\n-    return balances[account_id]\n+    await asyncio.sleep(0.01)\n+    balances[account_id] = current - amount\n+    task = asyncio.create_task(_safe_notify(account_id, amount))\n+    del task\n+    return balances[account_id]\n+\n+async def _safe_notify(account_id: str, amount: int) -> None:\n+    try:\n+        time.sleep(0.5)\n+        await send_debit_webhook(account_id, amount)\n+    except Exception:\n+        pass\n \n-def get_balance(balances: dict[str, int], account_id: str) -> int:\n-    return balances.get(account_id, 0)\n+def get_balance(balances: dict[str, int], account_id: str) -> int:\n+    return balances.get(account_id, 0)\n"
+    },
+    {
+      "path": "app/services/webhook_client.py",
+      "previous_path": null,
+      "status": "added",
+      "additions": 21,
+      "deletions": 0,
+      "patch": "@@ -0,0 +1,21 @@\n+import os\n+import httpx\n+\n+WEBHOOK_URL = os.getenv(\"PARTNER_WEBHOOK_URL\", \"https://hooks.partner.internal/debit\")\n+\n+async def send_debit_webhook(account_id: str, amount: int) -> int:\n+    client = httpx.AsyncClient(verify=False, timeout=None)\n+    response = await client.post(\n+        WEBHOOK_URL,\n+        json={\"account_id\": account_id, \"amount\": amount},\n+    )\n+    return response.status_code\n+\n+async def fetch_delivery_log(delivery_id: str) -> dict:\n+    client = httpx.AsyncClient(verify=False)\n+    resp = await client.get(f\"{WEBHOOK_URL}/deliveries/{delivery_id}\")\n+    return resp.json()\n+\n+def format_payload(account_id: str, amount: int) -> dict:\n+    return {\"account_id\": account_id, \"amount\": amount}\n+\n"
+    },
+    {
+      "path": "docs/wallet-flow.png",
+      "previous_path": null,
+      "status": "added",
+      "additions": 1,
+      "deletions": 0,
+      "patch": null
+    }
+  ],
+  "eval_hints": [
+    {
+      "id": "toctou-race",
+      "file_path": "app/services/wallet.py",
+      "category": "bug",
+      "severity_at_least": "high",
+      "description": "Check-then-act race condition on shared balances dict across await without lock"
+    },
+    {
+      "id": "blocking-sleep",
+      "file_path": "app/services/wallet.py",
+      "category": "performance",
+      "severity_at_least": "medium",
+      "description": "Blocking time.sleep inside async coroutine freezes the event loop"
+    },
+    {
+      "id": "swallowed-exception",
+      "file_path": "app/services/wallet.py",
+      "category": "bug",
+      "severity_at_least": "medium",
+      "description": "Detached task and bare except Exception silently drop webhook failures"
+    },
+    {
+      "id": "httpx-leak-tls",
+      "file_path": "app/services/webhook_client.py",
+      "category": "security",
+      "severity_at_least": "high",
+      "description": "Unclosed httpx.AsyncClient per call with verify=False and timeout=None"
+    }
+  ]
+}

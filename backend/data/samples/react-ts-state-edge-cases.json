@@ -1,0 +1,80 @@
+{
+  "summary": {
+    "id": "react-ts-state-edge-cases",
+    "title": "React & TS State Bugs",
+    "subtitle": "useEffect race condition, stale closure counter, XSS sink, and NaN pricing bug",
+    "repo": "acme/storefront-web",
+    "number": 527,
+    "languages": ["tsx", "typescript"],
+    "tags": ["bug", "security", "react", "typescript", "xss"],
+    "changed_files": 2,
+    "additions": 35,
+    "deletions": 9,
+    "estimated_seconds": 10
+  },
+  "metadata": {
+    "pr_ref": "acme/storefront-web#527",
+    "url": null,
+    "title": "feat(search): instant search snippet preview and cart discount math",
+    "description": "Adds live API search results with highlighted snippets and applies promo discounts in checkout.",
+    "author": "lpark-ui",
+    "repo": "acme/storefront-web",
+    "number": 527,
+    "base_ref": "main",
+    "head_ref": "feat/live-search-discounts",
+    "head_sha": "d4e5f6789012345678901234567890abcdef1234",
+    "additions": 35,
+    "deletions": 9,
+    "changed_files": 2,
+    "is_sample": true,
+    "sample_id": "react-ts-state-edge-cases"
+  },
+  "files": [
+    {
+      "path": "src/components/SearchResults.tsx",
+      "previous_path": null,
+      "status": "modified",
+      "additions": 22,
+      "deletions": 7,
+      "patch": "@@ -1,17 +1,32 @@\n import { useEffect, useState } from \"react\";\n \n interface ResultItem {\n   id: string;\n   title: string;\n+  snippetHtml: string;\n }\n \n export function SearchResults({ query }: { query: string }) {\n   const [items, setItems] = useState<ResultItem[]>([]);\n-  return (\n-    <ul>\n-      {items.map((item) => (\n-        <li key={item.id}>{item.title}</li>\n-      ))}\n-    </ul>\n-  );\n+  const [totalFetches, setTotalFetches] = useState(0);\n+\n+  useEffect(() => {\n+    fetch(`/api/search?q=${query}`)\n+      .then((res) => res.json())\n+      .then((data: ResultItem[]) => {\n+        setItems(data);\n+        setTotalFetches(totalFetches + 1);\n+      });\n+  }, [query]);\n+\n+  return (\n+    <div>\n+      <span>Searches: {totalFetches}</span>\n+      <ul>\n+        {items.map((item) => (\n+          <li key={item.id} dangerouslySetInnerHTML={{ __html: item.snippetHtml }} />\n+        ))}\n+      </ul>\n+    </div>\n+  );\n }\n"
+    },
+    {
+      "path": "src/utils/pricing.ts",
+      "previous_path": null,
+      "status": "modified",
+      "additions": 13,
+      "deletions": 2,
+      "patch": "@@ -1,8 +1,19 @@\n export interface CartItem {\n   unitPrice: number;\n   quantity: number;\n+  discountPercent?: number;\n }\n \n-export function computeLineTotal(item: CartItem): number {\n-  return item.unitPrice * item.quantity;\n+export function computeLineTotal(item: CartItem): number {\n+  const raw = item.unitPrice * item.quantity;\n+  const discount = raw * (item.discountPercent! / 100);\n+  return raw - discount;\n+}\n+\n+export function computeCartTotal(items: CartItem[]): number {\n+  return items.reduce((sum, item) => sum + computeLineTotal(item), 0);\n+}\n+\n+export function formatUsd(amount: number): string {\n+  return `$${amount.toFixed(2)}`;\n }\n"
+    }
+  ],
+  "eval_hints": [
+    {
+      "id": "xss-snippet",
+      "file_path": "src/components/SearchResults.tsx",
+      "category": "security",
+      "severity_at_least": "high",
+      "description": "dangerouslySetInnerHTML renders unsanitized snippetHtml allowing XSS"
+    },
+    {
+      "id": "useeffect-race",
+      "file_path": "src/components/SearchResults.tsx",
+      "category": "bug",
+      "severity_at_least": "medium",
+      "description": "useEffect fetch lacks AbortController/cleanup and URI encoding, causing stale out-of-order responses"
+    },
+    {
+      "id": "stale-closure-counter",
+      "file_path": "src/components/SearchResults.tsx",
+      "category": "bug",
+      "severity_at_least": "low",
+      "description": "setTotalFetches(totalFetches + 1) uses stale closure state instead of functional updater"
+    },
+    {
+      "id": "nan-discount",
+      "file_path": "src/utils/pricing.ts",
+      "category": "bug",
+      "severity_at_least": "high",
+      "description": "Non-null assertion on optional discountPercent produces NaN when omitted"
+    }
+  ]
+}

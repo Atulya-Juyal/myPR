@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-surface-raised: var(--c-surface-elevated);
+  --color-border-subtle: var(--c-rule);
+  --color-border-strong: var(--c-rule-strong);
+
+  --color-accent: var(--c-redline);
+  --color-accent-hover: var(--c-redline-hover);
+  --color-on-primary: var(--c-on-redline);
+
+  --color-blueline: var(--c-blueline);
+  --color-blueline-bg: var(--c-blueline-bg);
+
+  --color-ink: var(--c-ink);
+  --color-ink-muted: var(--c-ink-secondary);
+  --color-ink-subtle: var(--c-ink-muted);
+
+  --color-patch-add: var(--c-emerald);
+  --color-patch-add-bg: var(--c-emerald-bg);
+  --color-sev-critical: var(--c-redline);
+  --color-sev-critical-bg: var(--c-redline-bg);
+  --color-sev-high: var(--c-amber);
+  --color-sev-high-bg: var(--c-amber-bg);
+  --color-sev-medium: var(--c-amber);
+  --color-sev-low: var(--c-blueline);
+  --color-sev-nit: var(--c-ink-muted);
+
+  --color-diff-add-bg: var(--c-diff-add-bg);
+  --color-diff-add-text: var(--c-diff-add-text);
+  --color-diff-del-bg: var(--c-diff-del-bg);
+  --color-diff-del-text: var(--c-diff-del-text);
+
+  --font-display: var(--font-barlow-condensed), "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+}
+
+/* Light theme — Cool Architectural Drafting Vellum (Blueprint Check-Set default) */
+:root {
+  color-scheme: light;
+  --c-canvas: #eef0ee;
+  --c-surface: #f7f8f6;
+  --c-surface-elevated: #ffffff;
+  --c-rule: #bfc5c9;
+  --c-rule-strong: #232a2f;
+  --c-ink: #14181b;
+  --c-ink-secondary: #30383e;
+  --c-ink-muted: #525d66;
+  --c-redline: #b91c22;
+  --c-redline-hover: #99171c;
+  --c-redline-bg: #f8e9ea;
+  --c-on-redline: #ffffff;
+  --c-emerald: #0f6e4b;
+  --c-emerald-bg: #e3f1eb;
+  --c-amber: #945208;
+  --c-amber-bg: #f7eedf;
+  --c-blueline: #1d4e82;
+  --c-blueline-bg: #e5edf5;
+  --c-diff-add-bg: #e2f1ea;
+  --c-diff-add-text: #0b4f36;
+  --c-diff-del-bg: #fae6e7;
+  --c-diff-del-text: #8c161b;
+  --vellum-margin: rgba(35, 42, 47, 0.06);
+}
+
+/* Dark theme — Deep Diazo Blueprint Night Table */
+html.dark {
+  color-scheme: dark;
+  --c-canvas: #111519;
+  --c-surface: #171c22;
+  --c-surface-elevated: #1e252d;
+  --c-rule: #313b46;
+  --c-rule-strong: #677685;
+  --c-ink: #e8ecef;
+  --c-ink-secondary: #c0c9d1;
+  --c-ink-muted: #8e9ba6;
+  --c-redline: #ea666b;
+  --c-redline-hover: #f08084;
+  --c-redline-bg: #2e181b;
+  --c-on-redline: #140809;
+  --c-emerald: #4fc494;
+  --c-emerald-bg: #122921;
+  --c-amber: #e2a54b;
+  --c-amber-bg: #2b2113;
+  --c-blueline: #73a8e0;
+  --c-blueline-bg: #182534;
+  --c-diff-add-bg: #122b22;
+  --c-diff-add-text: #8ce0ba;
+  --c-diff-del-bg: #31191d;
+  --c-diff-del-text: #f5a0a4;
+  --vellum-margin: rgba(232, 236, 239, 0.06);
+}
+
+html,
+body {
+  background-color: var(--c-canvas);
+  color: var(--c-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--c-redline) 22%, transparent);
+  color: var(--c-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-blueline);
+  outline-offset: 2px;
+}
+
+/* Crisp drafting scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-rule) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--c-rule);
+}
+
+/* Subtle drafting sheet outer frame & margin grid lines */
+.drafting-sheet-frame {
+  position: relative;
+}
+
+.drafting-sheet-frame::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--vellum-margin) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--vellum-margin) 1px, transparent 1px);
+  background-size: 96px 96px;
+  opacity: 0.7;
+  z-index: 0;
+}
+
+/* Stamp treatment: flat crisp printed border, zero drop shadow, zero blur */
+.check-stamp {
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 1px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@keyframes rule-advance {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.animate-rule-advance {
+  background-image: linear-gradient(
+    90deg,
+    var(--c-redline) 0%,
+    var(--c-redline-bg) 50%,
+    var(--c-redline) 100%
+  );
+  background-size: 200% 100%;
+  animation: rule-advance 1.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rule-advance {
+    animation: none;
+  }
+}

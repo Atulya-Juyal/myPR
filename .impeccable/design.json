@@ -1,0 +1,648 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T03:58:00Z",
+  "title": "Design System: PR-Lens",
+  "extensions": {
+    "colorMeta": {
+      "redline": {
+        "role": "primary",
+        "displayName": "Carmine Redline",
+        "canonical": "#b91c22",
+        "tonalRamp": [
+          "#3d090b",
+          "#640e12",
+          "#8c161b",
+          "#b91c22",
+          "#d6454a",
+          "#ea666b",
+          "#f3a3a6",
+          "#f8e9ea"
+        ]
+      },
+      "redline-hover": {
+        "role": "primary",
+        "displayName": "Carmine Redline Hover",
+        "canonical": "#99171c",
+        "tonalRamp": [
+          "#300709",
+          "#520c0f",
+          "#751216",
+          "#99171c",
+          "#be2d33",
+          "#d8585d",
+          "#eca0a3",
+          "#f7e6e7"
+        ]
+      },
+      "redline-tint": {
+        "role": "primary",
+        "displayName": "Redline Tint",
+        "canonical": "#f8e9ea",
+        "tonalRamp": [
+          "#2e181b",
+          "#4f262b",
+          "#7a3940",
+          "#a6545d",
+          "#ca7c84",
+          "#e3a9af",
+          "#f0cfd2",
+          "#f8e9ea"
+        ]
+      },
+      "redline-dark": {
+        "role": "primary",
+        "displayName": "Diazo Redline Coral",
+        "canonical": "#ea666b",
+        "tonalRamp": [
+          "#2e181b",
+          "#591d20",
+          "#8d2b30",
+          "#c2444a",
+          "#ea666b",
+          "#f08a8e",
+          "#f7b7ba",
+          "#fce3e4"
+        ]
+      },
+      "on-redline": {
+        "role": "primary",
+        "displayName": "On-Redline Ink",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#140809",
+          "#3c2728",
+          "#685152",
+          "#948081",
+          "#bdb0b0",
+          "#dcd6d6",
+          "#f0eded",
+          "#ffffff"
+        ]
+      },
+      "emerald-seal": {
+        "role": "secondary",
+        "displayName": "Emerald Seal",
+        "canonical": "#0f6e4b",
+        "tonalRamp": [
+          "#062418",
+          "#0a3b28",
+          "#0c5439",
+          "#0f6e4b",
+          "#209167",
+          "#4fc494",
+          "#98dec0",
+          "#e3f1eb"
+        ]
+      },
+      "emerald-tint": {
+        "role": "secondary",
+        "displayName": "Emerald Tint",
+        "canonical": "#e3f1eb",
+        "tonalRamp": [
+          "#122921",
+          "#1e4437",
+          "#2e6552",
+          "#478871",
+          "#6eab95",
+          "#9bcbb9",
+          "#c2e1d5",
+          "#e3f1eb"
+        ]
+      },
+      "emerald-dark": {
+        "role": "secondary",
+        "displayName": "Diazo Emerald",
+        "canonical": "#4fc494",
+        "tonalRamp": [
+          "#0b261b",
+          "#134230",
+          "#1e6348",
+          "#2d8c67",
+          "#4fc494",
+          "#7ad5b0",
+          "#afe7cf",
+          "#def7ec"
+        ]
+      },
+      "amber-mark": {
+        "role": "tertiary",
+        "displayName": "Amber Warning",
+        "canonical": "#945208",
+        "tonalRamp": [
+          "#2b1904",
+          "#4d2c06",
+          "#704007",
+          "#945208",
+          "#bc7319",
+          "#e2a54b",
+          "#efcb92",
+          "#f7eedf"
+        ]
+      },
+      "amber-tint": {
+        "role": "tertiary",
+        "displayName": "Amber Tint",
+        "canonical": "#f7eedf",
+        "tonalRamp": [
+          "#2b2113",
+          "#493720",
+          "#6c5230",
+          "#917045",
+          "#b59264",
+          "#d1b792",
+          "#e7d7bf",
+          "#f7eedf"
+        ]
+      },
+      "amber-dark": {
+        "role": "tertiary",
+        "displayName": "Diazo Amber",
+        "canonical": "#e2a54b",
+        "tonalRamp": [
+          "#2b2113",
+          "#4d3616",
+          "#78531e",
+          "#ad782e",
+          "#e2a54b",
+          "#eab972",
+          "#f3d4a6",
+          "#faecd7"
+        ]
+      },
+      "blueline": {
+        "role": "tertiary",
+        "displayName": "Blueline Coordinate",
+        "canonical": "#1d4e82",
+        "tonalRamp": [
+          "#0b1e33",
+          "#113052",
+          "#173f6b",
+          "#1d4e82",
+          "#3570ad",
+          "#73a8e0",
+          "#afccef",
+          "#e5edf5"
+        ]
+      },
+      "blueline-tint": {
+        "role": "tertiary",
+        "displayName": "Blueline Tint",
+        "canonical": "#e5edf5",
+        "tonalRamp": [
+          "#182534",
+          "#273b52",
+          "#3b5675",
+          "#567599",
+          "#7b98ba",
+          "#a4bad3",
+          "#c8d7e6",
+          "#e5edf5"
+        ]
+      },
+      "blueline-dark": {
+        "role": "tertiary",
+        "displayName": "Diazo Blueline",
+        "canonical": "#73a8e0",
+        "tonalRamp": [
+          "#102030",
+          "#1b3652",
+          "#2b527a",
+          "#4374a6",
+          "#73a8e0",
+          "#97bfe9",
+          "#bdd7f2",
+          "#e3eef9"
+        ]
+      },
+      "vellum-canvas": {
+        "role": "neutral",
+        "displayName": "Drafting Vellum Ground",
+        "canonical": "#eef0ee",
+        "tonalRamp": [
+          "#1b1e1c",
+          "#343935",
+          "#525853",
+          "#737a74",
+          "#989f99",
+          "#bcc1bc",
+          "#d7dbd7",
+          "#eef0ee"
+        ]
+      },
+      "vellum-surface": {
+        "role": "neutral",
+        "displayName": "Sheet Surface",
+        "canonical": "#f7f8f6",
+        "tonalRamp": [
+          "#1f211e",
+          "#383b36",
+          "#585c55",
+          "#7a7e77",
+          "#9fa39c",
+          "#c3c6c0",
+          "#e0e2dd",
+          "#f7f8f6"
+        ]
+      },
+      "vellum-elevated": {
+        "role": "neutral",
+        "displayName": "Elevated Sheet",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#1c1e1f",
+          "#3a3d3f",
+          "#5b5f61",
+          "#7e8285",
+          "#a3a7a9",
+          "#c7cacc",
+          "#e4e6e7",
+          "#ffffff"
+        ]
+      },
+      "rule-subtle": {
+        "role": "neutral",
+        "displayName": "Subtle Graphite Rule",
+        "canonical": "#bfc5c9",
+        "tonalRamp": [
+          "#1d2226",
+          "#353e45",
+          "#525d66",
+          "#727e87",
+          "#939ea7",
+          "#b0b8be",
+          "#bfc5c9",
+          "#e6eaec"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Graphite Rule",
+        "canonical": "#232a2f",
+        "tonalRamp": [
+          "#0f1214",
+          "#1b2024",
+          "#232a2f",
+          "#3f4a52",
+          "#62707a",
+          "#8996a0",
+          "#b8c1c8",
+          "#e8ecef"
+        ]
+      },
+      "ink-primary": {
+        "role": "neutral",
+        "displayName": "Drafting Ink",
+        "canonical": "#14181b",
+        "tonalRamp": [
+          "#0b0d0e",
+          "#14181b",
+          "#2a3238",
+          "#48525b",
+          "#6b7680",
+          "#959fa8",
+          "#c4cbd1",
+          "#eaedf0"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary Ink",
+        "canonical": "#30383e",
+        "tonalRamp": [
+          "#131618",
+          "#22282d",
+          "#30383e",
+          "#4e5962",
+          "#717c85",
+          "#99a3ab",
+          "#c6cdd2",
+          "#eaeef0"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#525d66",
+        "tonalRamp": [
+          "#191d20",
+          "#2f363c",
+          "#424c54",
+          "#525d66",
+          "#74808a",
+          "#9ba5ad",
+          "#c5ccd2",
+          "#e8ecf0"
+        ]
+      },
+      "diazo-canvas": {
+        "role": "neutral",
+        "displayName": "Diazo Night Ground",
+        "canonical": "#111519",
+        "tonalRamp": [
+          "#0a0c0f",
+          "#111519",
+          "#1e252c",
+          "#343e49",
+          "#52606e",
+          "#7b8996",
+          "#b2bcc6",
+          "#e4e8ec"
+        ]
+      },
+      "diazo-surface": {
+        "role": "neutral",
+        "displayName": "Diazo Night Surface",
+        "canonical": "#171c22",
+        "tonalRamp": [
+          "#0c0f12",
+          "#171c22",
+          "#262f38",
+          "#3d4956",
+          "#5b6978",
+          "#8391a0",
+          "#b6c0ca",
+          "#e7ebef"
+        ]
+      },
+      "diazo-elevated": {
+        "role": "neutral",
+        "displayName": "Diazo Night Elevated",
+        "canonical": "#1e252d",
+        "tonalRamp": [
+          "#101418",
+          "#1e252d",
+          "#2e3844",
+          "#465463",
+          "#647485",
+          "#8c9aa9",
+          "#bcc5ce",
+          "#eaedf0"
+        ]
+      },
+      "diazo-rule-subtle": {
+        "role": "neutral",
+        "displayName": "Diazo Subtle Rule",
+        "canonical": "#313b46",
+        "tonalRamp": [
+          "#12161b",
+          "#20272e",
+          "#313b46",
+          "#4a5867",
+          "#69798a",
+          "#8f9daa",
+          "#bcc5ce",
+          "#e8ecef"
+        ]
+      },
+      "diazo-rule-strong": {
+        "role": "neutral",
+        "displayName": "Diazo Strong Rule",
+        "canonical": "#677685",
+        "tonalRamp": [
+          "#191e24",
+          "#2f3740",
+          "#495460",
+          "#677685",
+          "#8593a1",
+          "#a7b3bd",
+          "#cdd5dc",
+          "#eef1f4"
+        ]
+      },
+      "diazo-ink": {
+        "role": "neutral",
+        "displayName": "Diazo Chalk Ink",
+        "canonical": "#e8ecef",
+        "tonalRamp": [
+          "#1b1f22",
+          "#343b40",
+          "#525c63",
+          "#747f87",
+          "#9ba5ac",
+          "#c2c9ce",
+          "#dce2e6",
+          "#e8ecef"
+        ]
+      },
+      "diff-add-bg": {
+        "role": "secondary",
+        "displayName": "Diff Addition Wash",
+        "canonical": "#e2f1ea",
+        "tonalRamp": [
+          "#122b22",
+          "#1e4537",
+          "#2e6551",
+          "#468970",
+          "#6dab94",
+          "#9bcbb9",
+          "#c2e0d4",
+          "#e2f1ea"
+        ]
+      },
+      "diff-add-text": {
+        "role": "secondary",
+        "displayName": "Diff Addition Ink",
+        "canonical": "#0b4f36",
+        "tonalRamp": [
+          "#041c13",
+          "#073021",
+          "#0b4f36",
+          "#167351",
+          "#2c9970",
+          "#5cc29b",
+          "#9fe0c6",
+          "#e2f5ed"
+        ]
+      },
+      "diff-del-bg": {
+        "role": "primary",
+        "displayName": "Diff Deletion Wash",
+        "canonical": "#fae6e7",
+        "tonalRamp": [
+          "#31191d",
+          "#512930",
+          "#7b3d47",
+          "#a55764",
+          "#c97e8b",
+          "#e3aab4",
+          "#f0cfd5",
+          "#fae6e7"
+        ]
+      },
+      "diff-del-text": {
+        "role": "primary",
+        "displayName": "Diff Deletion Ink",
+        "canonical": "#8c161b",
+        "tonalRamp": [
+          "#2d0709",
+          "#520c0f",
+          "#731115",
+          "#8c161b",
+          "#b82d33",
+          "#dc5e63",
+          "#efa2a5",
+          "#fae4e5"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Launchpad hero thesis headline (h1), capped at two balanced lines on desktop."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Workbench PR title and stamped Risk Index score numeral."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Sample check-sheet titles and inline finding headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Finding explanations, executive summary notes, and UI controls."
+      },
+      "code": {
+        "displayName": "Code & Coordinates",
+        "purpose": "Diff source lines, PR URL input, hunk headers, elapsed timers, and tabular counts."
+      },
+      "stamp": {
+        "displayName": "Stamp",
+        "purpose": "Printed rectangular uppercase tags such as SECURITY, REVIEW, CRITICAL, and SAMPLE PR."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "rule-advance",
+        "value": "rule-advance 1.8s linear infinite",
+        "purpose": "Horizontal redline progress sweep inside PipelineStepper while streaming; disabled under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Run Review Stamp",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action button beside the PR URL input launching a live streaming review.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Run Review</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #b91c22; border-radius: 1px; background: #b91c22; color: #ffffff; padding: 12px 24px; font-family: 'Public Sans', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.025em; cursor: pointer; transition: background-color 0.15s ease; } .ds-btn-primary:hover { background: #99171c; border-color: #99171c; } .ds-btn-primary:focus-visible { outline: 2px solid #1d4e82; outline-offset: 2px; } .ds-btn-primary:active { background: #8c161b; }"
+    },
+    {
+      "name": "PR URL Input",
+      "kind": "input",
+      "refersTo": "input-url",
+      "description": "Monospace GitHub Pull Request URL input field with crisp 1px rule border.",
+      "html": "<input type=\"url\" class=\"ds-input-url\" placeholder=\"https://github.com/owner/repo/pull/184\" />",
+      "css": ".ds-input-url { width: 100%; border: 1px solid #232a2f; border-radius: 1px; background: #ffffff; color: #14181b; padding: 12px 14px; font-family: 'JetBrains Mono', monospace; font-size: 13px; box-sizing: border-box; } .ds-input-url::placeholder { color: #525d66; } .ds-input-url:focus-visible { outline: none; border-color: #1d4e82; }"
+    },
+    {
+      "name": "Title-Block Header",
+      "kind": "nav",
+      "refersTo": "button-ghost",
+      "description": "Ruled architectural header bar dividing brand mark, version, theme toggle, and engine status.",
+      "html": "<header class=\"ds-header\"><div class=\"ds-brand\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"><rect x=\"2.5\" y=\"2.5\" width=\"19\" height=\"19\" stroke=\"#14181b\" stroke-width=\"1.5\"/><line x1=\"2.5\" y1=\"9\" x2=\"21.5\" y2=\"9\" stroke=\"#14181b\" stroke-width=\"1.2\"/><line x1=\"9\" y1=\"9\" x2=\"9\" y2=\"21.5\" stroke=\"#14181b\" stroke-width=\"1.2\"/><rect x=\"11.5\" y=\"12\" width=\"7\" height=\"2\" fill=\"#b91c22\"/><rect x=\"11.5\" y=\"16\" width=\"5\" height=\"2\" fill=\"#0f6e4b\"/></svg><span class=\"ds-wordmark\">PR-Lens</span></div><div class=\"ds-status\"><span>Engine ready</span><span class=\"ds-sq\"></span></div></header>",
+      "css": ".ds-header { display: flex; align-items: stretch; justify-content: space-between; border: 1px solid #232a2f; background: #f7f8f6; color: #14181b; } .ds-brand { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-right: 1px solid #bfc5c9; } .ds-wordmark { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; line-height: 1; } .ds-status { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-left: 1px solid #bfc5c9; font-family: 'Public Sans', sans-serif; font-size: 12px; font-weight: 500; } .ds-sq { width: 10px; height: 10px; background: #0f6e4b; display: inline-block; }"
+    },
+    {
+      "name": "Security Stamp Chip",
+      "kind": "chip",
+      "refersTo": "stamp-security",
+      "description": "Printed rectangular redline stamp marking security findings and samples.",
+      "html": "<span class=\"ds-stamp-sec\">SECURITY</span>",
+      "css": ".ds-stamp-sec { display: inline-block; border: 1px solid #b91c22; border-radius: 1px; background: #f8e9ea; color: #b91c22; padding: 2px 8px; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }"
+    },
+    {
+      "name": "Review Stamp Chip",
+      "kind": "chip",
+      "refersTo": "stamp-review",
+      "description": "Printed rectangular emerald seal marking non-security review sheets and patches.",
+      "html": "<span class=\"ds-stamp-rev\">REVIEW</span>",
+      "css": ".ds-stamp-rev { display: inline-block; border: 1px solid #0f6e4b; border-radius: 1px; background: #e3f1eb; color: #0f6e4b; padding: 2px 8px; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }"
+    },
+    {
+      "name": "Indexed Sample Check-Sheet",
+      "kind": "card",
+      "refersTo": "sheet-card",
+      "description": "Ruled sample PR launch cell carrying sheet index, condensed title, repo, language tag, diff totals, and stamp.",
+      "html": "<a href=\"#\" class=\"ds-sheet\"><div class=\"ds-sheet-meta\"><span>01</span><span>~12s</span></div><div class=\"ds-sheet-title\">Auth &amp; SQL Injection</div><div class=\"ds-sheet-repo\">acme/cloud-billing #184</div><span class=\"ds-lang\">Python</span><div class=\"ds-sheet-foot\"><span><strong class=\"ds-add\">+35</strong> / <strong class=\"ds-del\">-9</strong></span><span class=\"ds-tag\">SECURITY</span></div></a>",
+      "css": ".ds-sheet { display: flex; flex-direction: column; gap: 14px; border: 1px solid #232a2f; background: #f7f8f6; color: #14181b; padding: 20px; text-decoration: none; max-width: 300px; transition: background-color 0.15s ease; } .ds-sheet:hover { background: #ffffff; } .ds-sheet:hover .ds-sheet-title { color: #b91c22; } .ds-sheet-meta { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #525d66; font-variant-numeric: tabular-nums; } .ds-sheet-title { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; line-height: 1.15; } .ds-sheet-repo { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #30383e; } .ds-lang { align-self: flex-start; border: 1px solid #bfc5c9; border-radius: 1px; background: #eef0ee; padding: 2px 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #30383e; } .ds-sheet-foot { display: flex; justify-content: space-between; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-variant-numeric: tabular-nums; } .ds-add { color: #0f6e4b; font-weight: 600; } .ds-del { color: #b91c22; font-weight: 600; } .ds-tag { border: 1px solid #b91c22; border-radius: 1px; background: #f8e9ea; color: #b91c22; padding: 2px 8px; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; }"
+    },
+    {
+      "name": "Risk Index Ledger Box",
+      "kind": "custom",
+      "refersTo": "sheet-card",
+      "description": "Flat 10-cell drafting bar meter replacing radial rings inside the Workbench sign-off rail.",
+      "html": "<div class=\"ds-risk\"><div class=\"ds-risk-head\"><span class=\"ds-risk-label\">RISK INDEX</span><span class=\"ds-risk-num\">95<span class=\"ds-risk-denom\">/100</span></span></div><div class=\"ds-bar\"><span class=\"ds-on\"></span><span class=\"ds-on\"></span><span class=\"ds-on\"></span><span class=\"ds-on\"></span><span class=\"ds-on\"></span><span class=\"ds-on\"></span><span class=\"ds-on\"></span><span class=\"ds-on\"></span><span class=\"ds-on\"></span><span class=\"ds-off\"></span></div><div class=\"ds-verdict\">Request changes</div></div>",
+      "css": ".ds-risk { display: flex; flex-direction: column; gap: 12px; border: 1px solid #232a2f; background: #ffffff; padding: 16px; max-width: 280px; } .ds-risk-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #bfc5c9; padding-bottom: 8px; } .ds-risk-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #525d66; } .ds-risk-num { font-family: 'Barlow Condensed', sans-serif; font-size: 36px; font-weight: 700; line-height: 1; color: #b91c22; font-variant-numeric: tabular-nums; } .ds-risk-denom { font-size: 20px; color: #525d66; } .ds-bar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; } .ds-on { height: 10px; background: #b91c22; } .ds-off { height: 10px; border: 1px solid #bfc5c9; background: #eef0ee; box-sizing: border-box; } .ds-verdict { text-align: center; border: 1px solid #b91c22; background: #b91c22; color: #ffffff; padding: 10px 14px; font-family: 'Public Sans', sans-serif; font-size: 13px; font-weight: 600; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Blueprint Check-Set",
+    "overview": "PR-Lens treats autonomous code review as an architectural redline check-set rather than a chat feed or glowing dark-mode AI utility. Every finding behaves like a falsifiable, line-numbered drafting mark-up pinned directly beneath the diff hunk it corrects. Cool drafting vellum (#eef0ee, #f7f8f6, #ffffff) anchors the default light experience for daylight reading and portfolio evaluation, while a switchable deep diazo night table (#111519, #171c22, #1e252d) supports extended late-night diff inspection without shifting geometry or contrast discipline.\n\nThe system explicitly rejects near-black neon AI dashboards, blurred glass cards, optical-grid sky-cyan reticles, SVG radial score rings, and decorative kickers above headings. Structure comes from crisp single-pixel graphite rules, square corner + registration marks, rectangular printed severity stamps, and disciplined typographic contrast between condensed display headlines, neutral sans-serif prose, and strict tabular monospace code coordinates.",
+    "keyCharacteristics": [
+      "Cool architectural drafting vellum light default paired with deep diazo slate dark mode.",
+      "Flat single-pixel structural rules and zero drop shadows across cards, inputs, headers, and stamps.",
+      "Carmine redline stamps reserved for critical defects, blocking verdicts, and the primary Run Review action.",
+      "Muted emerald seals reserved for approvals, ready-engine status, and verified copyable patches.",
+      "Full-border rectangular finding cards decoupled from horizontal code-table scrolling on narrow viewports."
+    ],
+    "rules": [
+      {
+        "name": "The Two-Seal Accent Rule",
+        "body": "Redline (#b91c22) means defect, block, or commit-to-run; Emerald (#0f6e4b) means verified, passing, or suggested fix. Never use redline or emerald as decorative trim.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dual-Theme Parity Rule",
+        "body": "Every surface, rule, stamp, diff wash, and shiki/bundle/web code theme (github-light-default / github-dark-default) flips cleanly through :root and html.dark tokens with zero hardcoded hex utilities in components.",
+        "section": "colors"
+      },
+      {
+        "name": "The Earned Mono Rule",
+        "body": "Never dress marketing copy or paragraph prose in monospace; reserve JetBrains Mono strictly for source code, URLs, coordinates, stamps, and fixed-width tabular numbers.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do use cool drafting vellum (#eef0ee / #f7f8f6 / #ffffff) as the default theme and preserve full parity with deep diazo dark (#111519 / #171c22 / #1e252d).",
+      "Do decouple anchored FindingCard components from horizontally scrollable diff code <table> elements so 390px mobile viewports stay completely unclipped.",
+      "Do frame severity callouts and stamps with full 4-sided 1px borders and tinted fills (#f8e9ea, #f7eedf, #e5edf5, #e3f1eb).",
+      "Do keep Barlow Condensed for display headings/scores, Public Sans for UI prose, and JetBrains Mono strictly for code, coordinates, URLs, stamps, and tabular-nums data.",
+      "Do format language badges with accurate casing (TSX, JSX, TypeScript, JavaScript, Python).",
+      "Do apply whitespace-nowrap to all header controls (ThemeToggle, Export, Re-run, Cancel, BackendStatusBadge)."
+    ],
+    "donts": [
+      "Don't place kickers or eyebrows above headings (<h1>, <h2>, or panel titles).",
+      "Don't draw one-sided left border bars on rounded boxes, drop-shadow halos, blurred glass cards, or SVG radial progress rings.",
+      "Don't reintroduce Google Stitch's optical-grid sky-cyan theme, Inter-as-display, or glowing near-black neon accents.",
+      "Don't use box-shadow elevation; rely strictly on stepped vellum/diazo fills and 1px graphite rule weights.",
+      "Don't wrap FindingCard or PatchBlock buttons inside wide whitespace-pre table cells.",
+      "Don't invent fictional customer claims, metrics, or GitHub write controls inside the read-only sandbox."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "83a48cbe453c4269b69536e0d6c4f3e5256742fd2228f9ac78f0600280ffabe7"
+  }
+}
