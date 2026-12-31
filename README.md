@@ -1,8 +1,50 @@
-# PR-Lens
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/banner-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./docs/banner-light.svg" />
+    <img alt="myPR — Line-by-line code review, verified against every hunk." src="./docs/banner-light.svg" width="100%" />
+  </picture>
+</p>
 
-Autonomous PR & Code Review Sandbox powered by **FastAPI (SSE)**, **LangGraph**, **Gemini 3.5 Flash-Lite**, **LangSmith**, and **Next.js (App Router)**.
+<p align="center">
+  <a href="https://mypr-frontend.onrender.com"><img alt="Live Demo" src="https://img.shields.io/badge/LIVE_DEMO-mypr--frontend.onrender.com-b91c22?style=flat-square" /></a>
+  <a href="https://mypr-frontend.onrender.com/review?sample=auth-sql-injection"><img alt="Try Sample PR" src="https://img.shields.io/badge/TRY_SAMPLE_PR-no_login_required-0f6e4b?style=flat-square" /></a>
+  <img alt="Python 3.12+" src="https://img.shields.io/badge/Python-3.12%2B-14181b?style=flat-square" />
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-14181b?style=flat-square" />
+  <img alt="LangGraph" src="https://img.shields.io/badge/LangGraph-SSE_pipeline-1d4e82?style=flat-square" />
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/Supabase-Postgres_%2B_RLS-14181b?style=flat-square" />
+</p>
 
-Paste any public GitHub Pull Request URL — or select one of four curated sample PRs — to watch a live, streaming, line-by-line AI code review with security/bug flags, deterministic hunk-anchor verification, copyable suggested patches, GitHub ```` ```suggestion ```` blocks, and client-side Markdown/JSON export.
+<p align="center">
+  Paste any public GitHub Pull Request URL, launch a curated sample PR with zero setup, or sign in with GitHub to review private repos and publish batched inline <code>```suggestion</code> reviews directly back to GitHub.
+</p>
+
+---
+
+## Live Sample Sandbox (No Sign-In Required)
+
+Every fixture runs live through the **FastAPI → LangGraph → Gemini** pipeline from local diffs — no GitHub token or account needed.
+
+| Sheet | Sample PR | Focus | Stack | Action |
+| :---: | --- | --- | --- | --- |
+| `01` | **Auth & SQL Injection** | SQL interpolation & forged JWT acceptance | `Python` | [Inspect live →](https://mypr-frontend.onrender.com/review?sample=auth-sql-injection) |
+| `02` | **Async Race & Resource Leak** | Concurrency bugs & unclosed handles | `Python` | [Inspect live →](https://mypr-frontend.onrender.com/review?sample=async-race-resource-leak) |
+| `03` | **SSRF & Path Traversal** | Outbound URL allowlists & path escape | `Python` | [Inspect live →](https://mypr-frontend.onrender.com/review?sample=ssrf-path-traversal) |
+| `04` | **React & TS State Bugs** | Stale closures & effect race conditions | `TSX` | [Inspect live →](https://mypr-frontend.onrender.com/review?sample=react-ts-state-edge-cases) |
+
+---
+
+## What Makes It Different
+
+Most AI code reviewers return a single unanchored wall of text. **myPR** treats every review as a verifiable, line-numbered check-set.
+
+| Problem | How myPR Solves It |
+| --- | --- |
+| **Hallucinated line numbers** | Parses every unified diff hunk deterministically, validates every LLM line anchor, clamps/drops invalid references, strips no-op patches, and deduplicates overlaps before streaming. |
+| **Opaque, blocking waits** | Streams stage updates (`validating → fetching → triaging → analyzing → verifying → summarizing → completed`) and findings live over SSE with 15s keepalive heartbeats, mid-stream cancel, and per-file failure isolation. |
+| **Private repo cache leaks** | Scopes TTL/LRU cache keys strictly by tenant (`public:{pr}:{sha}:{prompt}` vs `user:{id}:{pr}:{sha}:{prompt}`), so private PR findings never leak to anonymous or other users. |
+| **Broken GitHub API posts** | Publishes one batched review with native ```` ```suggestion ```` blocks, automatically downgrades self-PR `APPROVE` / `REQUEST_CHANGES` to `COMMENT`, and folds findings into the summary body on `422` stale-anchor responses — zero lost feedback. |
+| **Auth fragility on static hosts** | Pairs a Render Static Site with a single GitHub App backend (`SameSite=None; Secure`, exact `ALLOWED_ORIGINS`, constant-time `X-CSRF-Token`) while keeping anonymous public/sample mode crash-free when DB/OAuth vars are unset. |
 
 ---
 
@@ -10,87 +52,80 @@ Paste any public GitHub Pull Request URL — or select one of four curated sampl
 
 ```mermaid
 flowchart LR
-    UI["Next.js Dark UI (Vercel)"] -->|"GET /api/health, /api/samples"| API["FastAPI Backend (Docker / Render)"]
-    UI -->|"POST /api/reviews/stream (fetch SSE)"| API
-    API --> Guards["Validation, Rate Limiter, TTL/LRU Cache"]
-    Guards --> Graph["LangGraph Review Workflow"]
-    Graph -->|"httpx AsyncClient (optional GITHUB_TOKEN)"| GH["GitHub REST API"]
-    Graph -->|"Local diff fixtures"| Samples["4 Curated Sample PRs"]
+    UI["Next.js 16 Static Site (Render)"] -->|"HTTPS + SSE + Cookies / X-CSRF-Token"| API["FastAPI Backend (Docker / Render)"]
+    API --> Guards["Validation · Rate Limit · Scoped LRU Cache"]
+    Guards --> Graph["LangGraph Review Pipeline"]
+    Graph -->|"httpx AsyncClient (User token / GITHUB_TOKEN)"| GH["GitHub REST API"]
+    Graph -->|"Local fixture diffs"| Samples["4 Sample PRs"]
     Graph -->|"langchain-google-genai"| Gemini["Gemini 3.5 Flash-Lite"]
-    Graph -->|"Async traces, tags, tokens"| LS["LangSmith"]
-    Graph -->|"Updates + custom events"| API
-    API -->|"SSE + 15s keepalive pings"| UI
+    Graph -.->|"Optional traces"| LS["LangSmith"]
+    API <-->|"SQLAlchemy asyncpg + Alembic"| DB["Supabase Postgres (RLS)"]
+    API -->|"POST /api/github/reviews/publish"| GHWrite["Batched PR Review + Suggestions"]
 ```
 
-### Repository Structure
+### Workbench Capabilities
 
-- `backend/` — Python 3.12+ (`uv`), FastAPI, Pydantic v2, `structlog`, LangGraph, `langchain-google-genai`, LangSmith, `httpx`, multi-stage `Dockerfile`
-- `frontend/` — Next.js 16 (App Router), React 19, TypeScript 5.9, Tailwind CSS v4, `shiki/bundle/web`, `lucide-react`, Vitest, Playwright
-- `.github/workflows/` — `backend-ci.yml` (`ruff`, `mypy`, `pytest`) and `frontend-ci.yml` (`eslint`, `tsc`, `vitest`, `next build`, Playwright)
-- `render.yaml` — Render Docker blueprint for the backend service
-- `docker-compose.yml` — Local containerized backend runner
+- **3-pane Blueprint Check-Set UI** — sheet index rail, syntax-highlighted unified diff viewer (`shiki`) with dual line numbers, and sign-off risk rail with copyable patches and Markdown/JSON export.
+- **Full light & dark parity** — architectural drafting vellum (light default) and deep diazo night table (dark toggle), sharp `1px` rules, zero drop shadows, `tabular-nums` coordinates, and `j` / `k` / `Escape` keyboard navigation.
+- **Honest coverage reporting** — skipped lockfiles/generated assets, diff-budget truncation, partial per-file failures, and stale-anchor fallbacks are always surfaced explicitly.
 
 ---
 
-## Environment Variables
+## Security & Auth Posture
 
-### Backend (`backend/.env.example`)
+| Control | Implementation |
+| --- | --- |
+| **Token storage** | GitHub App OAuth tokens encrypted at rest with **Fernet** (`cryptography`); raw session and OAuth `state` tokens never touch Postgres (stored as **SHA-256** digests). |
+| **OAuth & CSRF** | Single-use DB-backed `oauth_states` (10 min TTL, deleted before token exchange), open-redirect guard (`safe_redirect_path`), and constant-time `hmac.compare_digest` `X-CSRF-Token` checks on logout and publish. |
+| **Expiring credentials** | Uses expiring GitHub App user tokens with automatic transparent refresh (`deps_auth.py`), and never touches `Contents: write` for publishing (Option B uses GitHub's native *Commit suggestion* UI). |
+| **Database lockdown** | Supabase Postgres tables (`users`, `sessions`, `oauth_states`, `installations`, `alembic_version`) run with **Row Level Security enabled** and zero public REST policies. |
+| **Outbound safety** | HTTPS host allowlisting (`api.github.com` / `github.com`), `follow_redirects=False`, strict `owner/repo` segment regex validation, per-IP rate limiting, and secret-redacted `structlog` logs. |
 
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `GEMINI_API_KEY` | Yes (for live reviews) | unset | Google AI Studio / Gemini API key |
-| `GEMINI_MODEL` | No | `gemini-3.5-flash-lite` | Gemini model slug (e.g. `gemini-3.5-flash-lite` or `gemini-3.8-flash`) |
-| `GITHUB_TOKEN` | Recommended in prod | unset | Raises GitHub REST limit from 60 to 5,000 req/hr |
-| `ALLOWED_ORIGINS` | Yes in prod | `["http://localhost:3000","http://127.0.0.1:3000"]` | JSON list or comma-separated allowed frontend origins |
-| `ALLOWED_ORIGIN_REGEX` | No | unset | Optional regex (e.g. Vercel preview URLs) |
-| `APP_ENV` | No | `development` | `development` \| `staging` \| `production` \| `test` |
-| `LOG_FORMAT` | No | `console` | `console` locally, `json` in production |
-| `LOG_LEVEL` | No | `INFO` | `DEBUG` \| `INFO` \| `WARNING` \| `ERROR` |
-| `LANGSMITH_TRACING` | No | `false` | Set `true` with `LANGSMITH_API_KEY` to trace runs |
-| `LANGSMITH_API_KEY` | No | unset | LangSmith API key |
-| `LANGSMITH_PROJECT` | No | `pr-lens` | LangSmith project name |
-| `LANGSMITH_ENDPOINT` | No | `https://api.smith.langchain.com` | Use EU endpoint if your workspace is EU-hosted |
-| `EXPOSE_TRACE_URL` | No | `false` | Show trace links in UI (`false` recommended for public prod) |
-| `TRUSTED_PROXY_HOPS` | No | `0` | Set `1` behind Render's reverse proxy for accurate IP rate limiting |
-| `RATE_LIMIT_RPM` | No | `10` | Per-IP review requests per minute |
-| `SSE_HEARTBEAT_SECONDS` | No | `15.0` | Keepalive `ping` interval to prevent proxy idle drops |
-| `ENABLE_CACHE` | No | `true` | In-memory TTL/LRU cache keyed by `{pr_ref}:{head_sha}:{prompt_version}` |
-| `CACHE_MAX_ITEMS` | No | `128` | Max cached review entries |
-| `CACHE_TTL_SECONDS` | No | `1800` | Cache TTL in seconds |
-| `MAX_FILES_PER_PR` | No | `20` | Highest-risk files reviewed per PR |
-| `MAX_DIFF_BYTES` | No | `250000` | Total UTF-8 diff budget per PR |
-| `MAX_LINES_PER_FILE` | No | `1200` | Per-file patch line limit |
-| `MAX_LLM_CONCURRENCY` | No | `4` | Max concurrent Gemini file reviews |
-| `REVIEW_TIMEOUT_SECONDS` | No | `120` | Hard wall-clock deadline per review stream |
-| `PROMPT_VERSION` | No | `v1` | Included in cache keys and LangSmith tags |
+---
 
-### Frontend (`frontend/.env.example`)
+## Repository Structure
 
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `NEXT_PUBLIC_API_BASE_URL` | Yes in prod | `http://localhost:8000` | Deployed Render backend base URL (no trailing slash) |
+```text
+myPR/
+├── backend/                  # FastAPI, LangGraph, Gemini, SQLAlchemy async, Alembic, Docker
+│   ├── app/api/              # health, samples, reviews (SSE), auth (OAuth), github (repos/publish)
+│   ├── app/db/               # SQLAlchemy 2.0 models & Session pooler normalization
+│   ├── app/graph/            # LangGraph review state & workflow
+│   ├── app/observability/    # Typed error taxonomy, structlog redaction, LangSmith tags
+│   ├── app/services/         # Diff parser, anchor verifier, GitHub App/Writer, Fernet crypto, cache
+│   ├── alembic/              # Async database migrations (0001_g1_github_auth)
+│   ├── data/samples/         # 4 curated local PR diff fixtures
+│   └── tests/                # Unit, integration, OAuth/CSRF, cache-isolation, and publish tests
+├── frontend/                 # Next.js 16 (App Router), React 19, TypeScript 5.9, Tailwind v4
+│   ├── public/icon.svg       # myPR stamp favicon
+│   ├── src/app/              # / (Launchpad) and /review (3-pane workbench)
+│   ├── src/components/       # DiffViewer, PublishReviewModal, RepoPrDrawer, AuthMenu, AsciiDiffSheets
+│   ├── src/hooks/            # useReviewStream (SSE reducer, cancellation, dedupe)
+│   ├── src/__tests__/        # Vitest unit & component suites
+│   └── e2e/                  # Playwright end-to-end review flow
+├── docs/                     # Light/dark adaptive Blueprint Check-Set README banners
+├── .github/workflows/        # backend-ci.yml, frontend-ci.yml, keep-alive.yml (10m warm ping)
+├── render.yaml               # Render Blueprint (mypr-backend Docker + mypr-frontend Static Site)
+└── docker-compose.yml        # Local containerized backend
+```
 
 ---
 
 ## Local Development
 
-### Backend
+### 1. Backend
 
 ```bash
 cd backend
 cp .env.example .env
-# Add GEMINI_API_KEY (and optional GITHUB_TOKEN / LANGSMITH_API_KEY) to .env
+# Add GEMINI_API_KEY (and optional GITHUB_TOKEN, DATABASE_URL, GITHUB_APP_*)
 uv sync
 uv run uvicorn app.main:app --reload --port 8000
 ```
 
-Or run the containerized backend with Docker Compose:
+*Containerized alternative:* `docker compose up --build backend`
 
-```bash
-docker compose up --build backend
-```
-
-### Frontend
+### 2. Frontend
 
 ```bash
 cd frontend
@@ -99,71 +134,78 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open `http://localhost:3000`.
 
----
-
-## Verification & Quality Checks
-
-### Backend
+### 3. Optional Database Migrations (for GitHub Login)
 
 ```bash
 cd backend
-uv run ruff check .
-uv run ruff format --check .
-uv run mypy app
-uv run pytest
-```
-
-Live Gemini + LangSmith sample evaluation (requires `GEMINI_API_KEY`):
-
-```bash
-cd backend
-uv run python tests/evals/run_sample_eval.py
-```
-
-Checks seeded-bug recall (≥75%) and exact diff line-anchor validity (≥95%) across all 4 curated sample PRs.
-
-### Frontend
-
-```bash
-cd frontend
-npm run lint
-npm run typecheck
-npm test
-npm run build
-npx playwright install chromium   # one-time
-npm run test:e2e
+DATABASE_URL="postgresql://..." uv run alembic upgrade head
 ```
 
 ---
 
-## Cloud Deployment Checklist
+## Verification
 
-### 1. Backend on Render (using `render.yaml`)
+| Layer | Commands |
+| --- | --- |
+| **Backend** (`cd backend`) | `uv run ruff check .` · `uv run ruff format --check .` · `uv run mypy app` · `uv run pytest` |
+| **Frontend** (`cd frontend`) | `npm run lint` · `npm run typecheck` · `npm test` · `npm run build` |
+| **E2E** (`cd frontend`) | `npx playwright install chromium` *(once)* · `npm run test:e2e` |
 
-1. Push this repo to GitHub and create a new **Blueprint** on Render pointing at `render.yaml`.
-2. Fill in the `sync: false` secrets in the Render dashboard:
-   - `GEMINI_API_KEY`
-   - `GITHUB_TOKEN` *(fine-grained read-only public token strongly recommended so visitors don't exhaust GitHub's shared 60 req/hr IP limit)*
-   - `ALLOWED_ORIGINS` (e.g. `["https://pr-lens.vercel.app"]`)
-   - Optional `ALLOWED_ORIGIN_REGEX` (e.g. `^https://pr-lens-.*\.vercel\.app$`)
-   - Optional `LANGSMITH_TRACING=true` + `LANGSMITH_API_KEY`
-3. Confirm `https://<your-render-service>.onrender.com/api/health` returns `{"status":"ok",...}` and `/api/health/ready` shows `"status":"ready"`.
+---
 
-### 2. Frontend on Vercel
+<details>
+<summary><strong>Environment Variables Reference</strong></summary>
 
-1. Import the GitHub repo into Vercel and set **Root Directory** to `frontend`.
-2. Add environment variable `NEXT_PUBLIC_API_BASE_URL=https://<your-render-service>.onrender.com`.
-3. Deploy and update Render's `ALLOWED_ORIGINS` if the assigned Vercel domain differs.
+### Backend (`backend/.env.example`)
 
-### 3. Live Post-Deploy Demo Checklist
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `GEMINI_API_KEY` | Yes (live reviews) | unset | Google AI Studio / Gemini API key |
+| `GEMINI_MODEL` | No | `gemini-3.5-flash-lite` | Gemini model slug |
+| `GITHUB_TOKEN` | Recommended | unset | Raises public GitHub REST limit from 60 to 5,000 req/hr |
+| `ALLOWED_ORIGINS` | Yes in prod | `["http://localhost:3000","http://127.0.0.1:3000"]` | JSON list or CSV of exact frontend origins (no trailing slash) |
+| `ALLOWED_ORIGIN_REGEX` | No | unset | Optional origin regex |
+| `APP_ENV` | No | `development` | `development` \| `staging` \| `production` \| `test` |
+| `LOG_FORMAT` / `LOG_LEVEL` | No | `console` / `INFO` | Use `json` in production |
+| `LANGSMITH_TRACING` / `LANGSMITH_API_KEY` | No | `false` / unset | Optional LangSmith tracing |
+| `LANGSMITH_PROJECT` / `EXPOSE_TRACE_URL` | No | `pr-lens` / `false` | Trace project & public link toggle |
+| `TRUSTED_PROXY_HOPS` / `RATE_LIMIT_RPM` | No | `0` / `10` | Set `1` behind Render for accurate IP limits |
+| `SSE_HEARTBEAT_SECONDS` | No | `15.0` | Keepalive `ping` interval |
+| `ENABLE_CACHE` / `CACHE_MAX_ITEMS` / `CACHE_TTL_SECONDS` | No | `true` / `128` / `1800` | Scoped in-memory TTL/LRU cache |
+| `MAX_FILES_PER_PR` / `MAX_DIFF_BYTES` / `MAX_LINES_PER_FILE` | No | `20` / `250000` / `1200` | Diff budget guardrails |
+| `MAX_LLM_CONCURRENCY` / `REVIEW_TIMEOUT_SECONDS` | No | `4` / `120` | Concurrency & wall-clock caps |
+| `KEEP_ALIVE_ENABLED` / `KEEP_ALIVE_INTERVAL_SECONDS` | No | `false` / `600` | Self-ping loop (`true` in `render.yaml`) |
+| `DATABASE_URL` | Optional (G1+) | unset | Supabase **Session pooler (`:5432`)** IPv4 Postgres URI |
+| `SESSION_SECRET_KEY` | Optional (G1+) | unset | Fernet key (or secret) for token encryption at rest |
+| `SESSION_COOKIE_SAMESITE` / `SESSION_COOKIE_SECURE` | No | `lax` / `false` | Use `none` / `true` across separate `*.onrender.com` origins |
+| `FRONTEND_BASE_URL` | Optional (G1+) | `http://localhost:3000` | Post-login redirect origin |
+| `GITHUB_APP_ID`, `GITHUB_APP_SLUG` | Optional (G1+) | unset | GitHub App identifiers |
+| `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET` | Optional (G1+) | unset | GitHub App OAuth credentials |
+| `GITHUB_APP_PRIVATE_KEY` | Optional (G1+) | unset | RSA `.pem` key (`\n`-escaped single line supported) |
+| `GITHUB_OAUTH_REDIRECT_URI` | Optional (G1+) | auto | Explicit OAuth callback URL (`https://<backend>/api/auth/github/callback`) |
 
-1. Landing page status badge transitions cleanly from `Waking sandbox…` (if Render was asleep) to `Engine ready`.
-2. All 4 curated sample PRs stream findings live with valid inline diff anchors and copyable patches.
-3. A small public GitHub PR streams line-by-line review comments accurately.
-4. A large public PR caps gracefully and lists skipped files with reasons in the drawer.
-5. A private or nonexistent PR URL shows an actionable `PR_NOT_FOUND` banner with a Sample PR link.
-6. Clicking **Cancel** mid-stream stops work cleanly while preserving already-streamed findings.
-7. LangSmith captures nested graph + Gemini spans with tags, token usage, and zero leaked secrets.
-8. Dark-mode readability and horizontal diff scrolling look clean on desktop and narrow viewports.
+### Frontend (`frontend/.env.example`)
+
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_API_BASE_URL` | Yes in prod | `http://localhost:8000` | Deployed `mypr-backend` base URL (no trailing slash) |
+
+</details>
+
+<details>
+<summary><strong>Deployment Notes (Render Blueprint + Supabase)</strong></summary>
+
+1. **`mypr-backend`** — Docker Web Service (`backend/Dockerfile`), health check at `/api/health`, internal 10-min self-ping keep-alive (`KEEP_ALIVE_ENABLED=true`).
+2. **`mypr-frontend`** — Static Site built with `STATIC_EXPORT=true npm run build`, rewrite `/review` → `/review.html`.
+3. **Supabase Postgres (optional, enables GitHub Login)** — Use the **Session pooler (`:5432`)** IPv4 URI (not Direct IPv6 or Transaction `:6543`), do not append `?sslmode=require` (`asyncpg`), run `uv run alembic upgrade head`, and enable RLS on all `public` tables with no public policies.
+4. **Live smoke test note** — Render free instances sleep when idle; the status badge transitions cleanly from `Waking sandbox…` to `Engine ready` once awake.
+
+</details>
+
+---
+
+<p align="center">
+  <sub>Built by <a href="https://github.com/Atulya-Juyal">Atulya Juyal</a> · Deployed on Render &amp; Supabase</sub>
+</p>
