@@ -7,12 +7,14 @@ import {
   ExternalLink,
   FileWarning,
   RefreshCw,
+  Send,
   Square,
 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { AuthMenu } from "@/components/AuthMenu";
+import { useAuth } from "@/components/AuthProvider";
 import { BackendStatusBadge } from "@/components/BackendStatusBadge";
 import { BrandLogo } from "@/components/BrandLogo";
 import { DiffViewer } from "@/components/DiffViewer";
@@ -20,6 +22,7 @@ import { ErrorBanner } from "@/components/ErrorBanner";
 import { ExportMenu } from "@/components/ExportMenu";
 import { FileTreeSidebar } from "@/components/FileTreeSidebar";
 import { PrInputBar } from "@/components/PrInputBar";
+import { PublishReviewModal } from "@/components/PublishReviewModal";
 import { ReviewErrorBoundary } from "@/components/ReviewErrorBoundary";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { WorkbenchRightRail } from "@/components/WorkbenchRightRail";
@@ -34,11 +37,13 @@ function ReviewWorkspaceContent() {
   const sampleId = searchParams.get("sample");
 
   const { state, start, cancel } = useReviewStream();
+  const { status: authStatus } = useAuth();
   const [activeSeverities, setActiveSeverities] = useState<Set<Severity>>(new Set());
   const [activeCategory, setActiveCategory] = useState<Category | null>(null);
   const [activeFilePath, setActiveFilePath] = useState<string | null>(null);
   const [focusedFindingId, setFocusedFindingId] = useState<string | null>(null);
   const [skippedOpen, setSkippedOpen] = useState(false);
+  const [publishOpen, setPublishOpen] = useState(false);
 
   const validUrl = useMemo(() => {
     if (!rawUrl) return null;
@@ -170,6 +175,12 @@ function ReviewWorkspaceContent() {
   const missingSource = !sampleId && !rawUrl;
   const presentCategories = (Object.keys(categoryCounts) as Category[]).sort();
   const hasFilters = activeSeverities.size > 0 || activeCategory !== null;
+  const canPublish =
+    authStatus.authenticated &&
+    authStatus.user !== null &&
+    state.metadata !== null &&
+    !state.metadata.is_sample &&
+    !isActive;
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
@@ -229,6 +240,19 @@ function ReviewWorkspaceContent() {
                   <span>{state.cacheHit ? "Fresh run" : "Re-run"}</span>
                 </button>
               )}
+            </div>
+          )}
+
+          {canPublish && (
+            <div className="flex items-stretch border-l border-border-subtle">
+              <button
+                type="button"
+                onClick={() => setPublishOpen(true)}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap bg-accent px-3 py-2 text-[12px] font-semibold text-on-primary transition hover:bg-accent-hover sm:px-3.5"
+              >
+                <Send className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Publish</span>
+              </button>
             </div>
           )}
 
@@ -456,6 +480,15 @@ function ReviewWorkspaceContent() {
             />
           </div>
         </div>
+      )}
+      {authStatus.user && (
+        <PublishReviewModal
+          open={publishOpen}
+          state={state}
+          reviewerLogin={authStatus.user.login}
+          csrfToken={authStatus.csrf_token}
+          onClose={() => setPublishOpen(false)}
+        />
       )}
     </div>
   );

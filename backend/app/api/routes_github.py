@@ -6,13 +6,17 @@ import re
 
 from fastapi import APIRouter, Query, Request
 
-from app.api.deps_auth import require_session
+from app.api.deps_auth import require_session, verify_csrf
 from app.config import Settings
 from app.observability.errors import ErrorCode, PRLensError
+from app.observability.logging import get_logger
 from app.schemas.auth import GitHubPullListResponse, GitHubRepoListResponse
+from app.schemas.publish import PublishReviewRequest, PublishReviewResponse
 from app.services.github_app import GitHubAppClient
+from app.services.github_writer import GitHubReviewWriter
 
 router = APIRouter(prefix="/api/github", tags=["github"])
+logger = get_logger(__name__)
 
 _SEGMENT_RE = re.compile(r"^[A-Za-z0-9._-]{1,100}$")
 
@@ -69,3 +73,77 @@ async def list_repo_pulls(
         per_page=per_page,
     )
     return GitHubPullListResponse(repo=f"{safe_owner}/{safe_repo}", pulls=pulls)
+
+
+def _split_repo_full_name(full_name: str) -> tuple[str, str]:
+    parts = full_name.strip().split("/")
+    if len(parts) != 2:
+        raise PRLensError(
+            ErrorCode.INVALID_REQUEST,
+            "Expected repository name in owner/repo format.",
+        )
+    return _validate_repo_segment(parts[0]), _validate_repo_segment(parts[1])
+
+
+@router.post("/reviews/publish", response_model=PublishReviewResponse)
+async def publish_review(
+    body: PublishReviewRequest,
+    request: Request,
+) -> PublishReviewResponse:
+    """Publish a batched review with native GitHub suggestion blocks (CSRF-protected)."""
+    session = await require_session(request)
+    verify_csrf(request, session)
+    safe_owner, safe_repo = _split_repo_full_name(body.repo)
+
+    settings: Settings = request.app.state.settings
+    writer: GitHubReviewWriter | None = getattr(request.app.state, "github_writer", None)
+    if writer is None:
+        writer = GitHubReviewWriter(api_base_url=settings.github_api_base_url)
+
+    result = await writer.publish_review(
+        access_token=session.access_token,
+        reviewer_login=session.user.login,
+        owner=safe_owner,
+        repo=safe_repo,
+        pull_number=body.pull_number,
+        event=body.event,
+        summary=body.summary,
+        risk_score=body.risk_score,
+        findings=body.findings,
+        commit_id=body.commit_id,
+    )
+    logger.info(
+        "github.review.published",
+        repo=f"{safe_owner}/{safe_repo}",
+        pull_number=body.pull_number,
+        event_posted=result.event_posted,
+        verdict_downgraded=result.verdict_downgraded,
+        inline_comments_posted=result.inline_comments_posted,
+        fallback_comments_count=result.fallback_comments_count,
+    )
+
+    if result.fallback_comments_count > 0:
+        message = (
+            "Review posted — diff lines had changed, so inline findings were placed in "
+            "the summary body to avoid losing them."
+        )
+    elif result.verdict_downgraded:
+        message = (
+            "Review posted as COMMENT because GitHub does not allow self-approval "
+            "or requesting changes on your own pull request."
+        )
+    else:
+        message = f"Review published to {safe_owner}/{safe_repo} #{body.pull_number}."
+
+    return PublishReviewResponse(
+        review_id=result.review_id,
+        html_url=result.html_url,
+        repo=f"{safe_owner}/{safe_repo}",
+        pull_number=body.pull_number,
+        event_posted=result.event_posted,
+        verdict_downgraded=result.verdict_downgraded,
+        inline_comments_posted=result.inline_comments_posted,
+        fallback_comments_count=result.fallback_comments_count,
+        commit_id=result.commit_id,
+        message=message,
+    )

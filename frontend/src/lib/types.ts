@@ -18,6 +18,12 @@ export type ErrorCode =
   | "REVIEW_TIMEOUT"
   | "LLM_OUTPUT_INVALID"
   | "CLIENT_DISCONNECTED"
+  | "AUTH_REQUIRED"
+  | "AUTH_INVALID_STATE"
+  | "AUTH_NOT_CONFIGURED"
+  | "CSRF_INVALID"
+  | "GITHUB_AUTH_FAILED"
+  | "GITHUB_PUBLISH_FAILED"
   | "INTERNAL_ERROR";
 
 export interface ErrorDetail {
@@ -347,4 +353,42 @@ export interface GitHubPullItem {
 export interface GitHubPullListResponse {
   repo: string;
   pulls: GitHubPullItem[];
+}
+
+// Milestone G2 (Option B): Publish batched reviews with GitHub suggestion blocks
+export interface PublishFindingInput {
+  id: string;
+  file_path: string;
+  line_start: number | null;
+  line_end: number | null;
+  side: ReviewSide;
+  severity: Severity;
+  category: Category;
+  title: string;
+  explanation: string;
+  suggested_patch: string | null;
+  is_file_level: boolean;
+}
+
+export interface PublishReviewRequest {
+  repo: string;
+  pull_number: number;
+  commit_id?: string | null;
+  event: ReviewVerdict;
+  summary: string;
+  risk_score?: number | null;
+  findings: PublishFindingInput[];
+}
+
+export interface PublishReviewResponse {
+  review_id: number;
+  html_url: string;
+  repo: string;
+  pull_number: number;
+  event_posted: ReviewVerdict;
+  verdict_downgraded: boolean;
+  inline_comments_posted: number;
+  fallback_comments_count: number;
+  commit_id: string;
+  message: string;
 }

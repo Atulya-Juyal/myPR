@@ -3,6 +3,8 @@ import type {
   GitHubPullListResponse,
   GitHubRepoListResponse,
   HealthResponse,
+  PublishReviewRequest,
+  PublishReviewResponse,
   SampleListResponse,
 } from "@/lib/types";
 
@@ -105,4 +107,34 @@ export function fetchRepoPulls(
     credentials: "include",
     signal,
   });
+}
+
+export async function publishReviewToGitHub(
+  payload: PublishReviewRequest,
+  csrfToken: string | null,
+): Promise<PublishReviewResponse> {
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "Content-Type": "application/json",
+  };
+  if (csrfToken) headers["X-CSRF-Token"] = csrfToken;
+
+  const response = await fetch(`${getApiBaseUrl()}/api/github/reviews/publish`, {
+    method: "POST",
+    credentials: "include",
+    headers,
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    let message = `Publish failed with status ${response.status}`;
+    try {
+      const data = (await response.json()) as { error?: { message?: string } };
+      if (data.error?.message) message = data.error.message;
+    } catch {
+      // Keep fallback message when error response is not JSON.
+    }
+    throw new Error(message);
+  }
+  return (await response.json()) as PublishReviewResponse;
 }

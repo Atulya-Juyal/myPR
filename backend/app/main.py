@@ -30,6 +30,7 @@ from app.services.cache import ReviewCache
 from app.services.crypto import TokenCipher
 from app.services.github_app import GitHubAppClient
 from app.services.github_client import GitHubClient
+from app.services.github_writer import GitHubReviewWriter
 from app.services.llm import ReviewerLLM, build_reviewer_llm
 from app.services.rate_limiter import SlidingWindowRateLimiter
 
@@ -114,6 +115,7 @@ def create_app(
     github_client_factory: Callable[[Settings], GitHubClient] | None = None,
     llm_factory: Callable[[Settings], ReviewerLLM] | None = None,
     github_app_client: GitHubAppClient | None = None,
+    github_writer: GitHubReviewWriter | None = None,
     db_manager: DatabaseManager | None = None,
 ) -> FastAPI:
     """Create and configure the FastAPI application instance."""
@@ -172,6 +174,9 @@ def create_app(
         )
     else:
         app.state.github_app = None
+    app.state.github_writer = github_writer or GitHubReviewWriter(
+        api_base_url=resolved_settings.github_api_base_url
+    )
 
     # Override DI dependency when an explicit Settings object is passed (e.g., tests).
     if settings is not None:

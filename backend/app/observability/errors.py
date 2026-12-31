@@ -31,6 +31,7 @@ class ErrorCode(StrEnum):
     AUTH_NOT_CONFIGURED = "AUTH_NOT_CONFIGURED"
     CSRF_INVALID = "CSRF_INVALID"
     GITHUB_AUTH_FAILED = "GITHUB_AUTH_FAILED"
+    GITHUB_PUBLISH_FAILED = "GITHUB_PUBLISH_FAILED"
     INTERNAL_ERROR = "INTERNAL_ERROR"
 
 
@@ -147,6 +148,11 @@ ERROR_POLICIES: dict[ErrorCode, ErrorPolicy] = {
         default_message=(
             "GitHub authentication failed or your session expired. Please sign in again."
         ),
+    ),
+    ErrorCode.GITHUB_PUBLISH_FAILED: ErrorPolicy(
+        http_status=422,
+        retryable=False,
+        default_message="GitHub could not publish this pull request review.",
     ),
     ErrorCode.INTERNAL_ERROR: ErrorPolicy(
         http_status=500,
