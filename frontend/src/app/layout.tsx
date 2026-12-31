@@ -28,9 +28,29 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "myPR — Line-by-Line Code Review Check-Set",
+  metadataBase: new URL("https://mypr-frontend.onrender.com"),
+  title: "myPR",
   description:
-    "Paste any public GitHub Pull Request URL or select a sample check-sheet to stream hunk-verified AI code reviews with redline findings and emerald suggested patches.",
+    "Paste a GitHub Pull Request URL, launch a zero-login sample PR, or sign in with GitHub to stream hunk-verified AI code reviews and publish inline suggestion patches.",
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "myPR",
+    title: "myPR",
+    description:
+      "Stream hunk-verified AI code reviews with LangGraph, Gemini, and SSE — and publish batched GitHub reviews with native suggestion patches.",
+    url: "https://mypr-frontend.onrender.com",
+  },
+  twitter: {
+    card: "summary",
+    title: "myPR",
+    description:
+      "Stream hunk-verified AI code reviews over SSE and publish batched GitHub suggestion patches.",
+  },
 };
 
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('pr-lens-theme');if(t==='dark'){document.documentElement.classList.add('dark')}else{document.documentElement.classList.remove('dark')}}catch(e){}})();`;
