@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://mypr-frontend.onrender.com"><img alt="Live Demo" src="https://img.shields.io/badge/LIVE_DEMO-mypr--frontend.onrender.com-b91c22?style=flat-square" /></a>
+  <a href="https://tinyurl.com/atulyajuyal-myPR"><img alt="Live Demo" src="https://img.shields.io/badge/LIVE_DEMO-tinyurl.com%2Fatulyajuyal--myPR-b91c22?style=flat-square" /></a>
   <a href="https://mypr-frontend.onrender.com/review?sample=auth-sql-injection"><img alt="Try Sample PR" src="https://img.shields.io/badge/TRY_SAMPLE_PR-no_login_required-0f6e4b?style=flat-square" /></a>
   <img alt="Python 3.12+" src="https://img.shields.io/badge/Python-3.12%2B-14181b?style=flat-square" />
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-14181b?style=flat-square" />
